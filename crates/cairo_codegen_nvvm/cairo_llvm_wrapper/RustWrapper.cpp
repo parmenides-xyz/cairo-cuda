@@ -194,3 +194,13 @@ extern "C" LLVMContextRef LLVMCairoContextCreate(bool shouldDiscardNames)
   return wrap(ctx);
 }
 
+extern "C" void LLVMCairoSetNormalizedTarget(LLVMModuleRef M,
+                                            const char *Triple)
+{
+#if LLVM_VERSION_MAJOR >= 21
+  unwrap(M)->setTargetTriple(llvm::Triple(llvm::Triple::normalize(Triple)));
+#else
+  unwrap(M)->setTargetTriple(llvm::Triple::normalize(Triple));
+#endif
+}
+
