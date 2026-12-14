@@ -590,3 +590,15 @@ extern "C" void LLVMCairoRemoveFunctionAttributes(LLVMValueRef Fn,
 }
 
 // enable fpmath flag UnsafeAlgebra
+extern "C" void LLVMCairoSetHasUnsafeAlgebra(LLVMValueRef V)
+{
+  if (auto I = dyn_cast<Instruction>(unwrap<Value>(V)))
+  {
+#if LLVM_VERSION_GE(6, 0)
+    I->setFast(true);
+#else
+    I->setHasUnsafeAlgebra(true);
+#endif
+  }
+}
+
