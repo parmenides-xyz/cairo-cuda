@@ -374,3 +374,28 @@ extern "C" void LLVMCairoAddAlignmentCallSiteAttr(LLVMValueRef Instr,
 #endif
 }
 
+extern "C" void LLVMCairoAddDereferenceableCallSiteAttr(LLVMValueRef Instr,
+                                                       unsigned Index,
+                                                       uint64_t Bytes)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  CallBase *Call = unwrap<CallBase>(Instr);
+  LLVMContext &Ctx = Call->getContext();
+  AttrBuilder B(Ctx);
+  B.addDereferenceableAttr(Bytes);
+  Call->setAttributes(Call->getAttributes().addAttributesAtIndex(Ctx, Index, B));
+#else
+  CallSite Call = CallSite(unwrap<Instruction>(Instr));
+  AttrBuilder B;
+  B.addDereferenceableAttr(Bytes);
+#if LLVM_VERSION_GE(5, 0)
+  Call.setAttributes(Call.getAttributes().addAttributes(
+      Call->getContext(), Index, B));
+#else
+  Call.setAttributes(Call.getAttributes().addAttributes(
+      Call->getContext(), Index,
+      AttributeSet::get(Call->getContext(), Index, B)));
+#endif
+#endif
+}
+
