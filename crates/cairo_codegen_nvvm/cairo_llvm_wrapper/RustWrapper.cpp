@@ -73,3 +73,8 @@ extern "C" LLVMTypeRef LLVMCairoGetFunctionType(LLVMValueRef V)
   return wrap(dyn_cast<llvm::Function>(unwrap<llvm::Value>(V))->getFunctionType());
 }
 
+extern "C" LLVMTypeRef LLVMCairoGetFunctionReturnType(LLVMValueRef V)
+{
+  return wrap(dyn_cast<llvm::Function>(unwrap<llvm::Value>(V))->getReturnType());
+}
+
