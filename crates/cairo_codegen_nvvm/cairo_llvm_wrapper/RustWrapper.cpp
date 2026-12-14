@@ -88,3 +88,11 @@ LLVMCairoInsertPrivateGlobal(LLVMModuleRef M, LLVMTypeRef Ty)
                                  nullptr));
 }
 
+extern "C" void LLVMCairoSetFastMath(LLVMValueRef V)
+{
+  if (auto I = dyn_cast<Instruction>(unwrap<Value>(V)))
+  {
+    I->setFast(true);
+  }
+}
+
