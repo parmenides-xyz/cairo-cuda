@@ -542,3 +542,26 @@ extern "C" void LLVMCairoAddDereferenceableOrNullAttr(LLVMValueRef Fn,
 #endif
 }
 
+extern "C" void LLVMCairoAddFunctionAttrStringValue(LLVMValueRef Fn,
+                                                   unsigned Index,
+                                                   const char *Name, size_t NameLen,
+                                                   const char *Value, size_t ValueLen)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  Function *F = unwrap<Function>(Fn);
+  LLVMContext &Ctx = F->getContext();
+  AttrBuilder B(Ctx);
+  B.addAttribute(StringRef(Name, NameLen), StringRef(Value, ValueLen));
+  F->setAttributes(F->getAttributes().addAttributesAtIndex(Ctx, Index, B));
+#else
+  Function *F = unwrap<Function>(Fn);
+  AttrBuilder B;
+  B.addAttribute(StringRef(Name, NameLen), StringRef(Value, ValueLen));
+#if LLVM_VERSION_GE(5, 0)
+  F->addAttributes(Index, B);
+#else
+  F->addAttributes(Index, AttributeSet::get(F->getContext(), Index, B));
+#endif
+#endif
+}
+
