@@ -204,3 +204,14 @@ extern "C" void LLVMCairoSetNormalizedTarget(LLVMModuleRef M,
 #endif
 }
 
+extern "C" void LLVMCairoPrintPassTimings()
+{
+  raw_fd_ostream OS(2, false); // stderr.
+  TimerGroup::printAll(OS);
+}
+
+extern "C" LLVMValueRef LLVMCairoGetNamedValue(LLVMModuleRef M, const char *Name, size_t NameLen)
+{
+  return wrap(unwrap(M)->getNamedValue(StringRef(Name, NameLen)));
+}
+
