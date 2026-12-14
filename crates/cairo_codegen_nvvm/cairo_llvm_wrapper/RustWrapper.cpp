@@ -424,3 +424,24 @@ extern "C" void LLVMCairoAddDereferenceableOrNullCallSiteAttr(LLVMValueRef Instr
 #endif
 }
 
+extern "C" void LLVMCairoAddFunctionAttribute(LLVMValueRef Fn, unsigned Index,
+                                             LLVMCairoAttribute RustAttr)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  Function *A = unwrap<Function>(Fn);
+  LLVMContext &Ctx = A->getContext();
+  AttrBuilder B(Ctx);
+  B.addAttribute(rustAttribute(Ctx, RustAttr));
+  A->setAttributes(A->getAttributes().addAttributesAtIndex(Ctx, Index, B));
+#else
+  Function *A = unwrap<Function>(Fn);
+  Attribute Attr = rustAttribute(A->getContext(), RustAttr);
+  AttrBuilder B(Attr);
+#if LLVM_VERSION_GE(5, 0)
+  A->addAttributes(Index, B);
+#else
+  A->addAttributes(Index, AttributeSet::get(A->getContext(), Index, B));
+#endif
+#endif
+}
+
