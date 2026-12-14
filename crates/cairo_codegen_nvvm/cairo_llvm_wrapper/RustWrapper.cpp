@@ -445,3 +445,35 @@ extern "C" void LLVMCairoAddFunctionAttribute(LLVMValueRef Fn, unsigned Index,
 #endif
 }
 
+extern "C" void LLVMCairoAddFunctionAttributeWithType(LLVMValueRef Fn, unsigned Index,
+                                                     LLVMCairoAttribute RustAttr,
+                                                     LLVMTypeRef Ty)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  Function *A = unwrap<Function>(Fn);
+  LLVMContext &Ctx = A->getContext();
+  AttrBuilder B(Ctx);
+  if (RustAttr == StructRet) {
+    B.addStructRetAttr(unwrap(Ty));
+  } else if (RustAttr == ByVal) {
+    B.addByValAttr(unwrap(Ty));
+  } else {
+    B.addAttribute(rustAttribute(Ctx, RustAttr));
+  }
+  A->setAttributes(A->getAttributes().addAttributesAtIndex(Ctx, Index, B));
+#else
+  // LLVM 7's StructRet/ByVal are plain attribute kinds with no type payload,
+  // so the Ty argument is only meaningful on the LLVM 21 path above. Fall through
+  // to the kind-only add on legacy LLVM.
+  (void)Ty;
+  Function *A = unwrap<Function>(Fn);
+  Attribute Attr = rustAttribute(A->getContext(), RustAttr);
+  AttrBuilder B(Attr);
+#if LLVM_VERSION_GE(5, 0)
+  A->addAttributes(Index, B);
+#else
+  A->addAttributes(Index, AttributeSet::get(A->getContext(), Index, B));
+#endif
+#endif
+}
+
