@@ -565,3 +565,28 @@ extern "C" void LLVMCairoAddFunctionAttrStringValue(LLVMValueRef Fn,
 #endif
 }
 
+extern "C" void LLVMCairoRemoveFunctionAttributes(LLVMValueRef Fn,
+                                                 unsigned Index,
+                                                 LLVMCairoAttribute RustAttr)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  Function *F = unwrap<Function>(Fn);
+  auto PALNew =
+      F->getAttributes().removeAttributeAtIndex(F->getContext(), Index, fromRust(RustAttr));
+  F->setAttributes(PALNew);
+#else
+  Function *F = unwrap<Function>(Fn);
+  Attribute Attr = rustAttribute(F->getContext(), RustAttr);
+  AttrBuilder B(Attr);
+  auto PAL = F->getAttributes();
+#if LLVM_VERSION_GE(5, 0)
+  auto PALNew = PAL.removeAttributes(F->getContext(), Index, B);
+#else
+  const AttributeSet PALNew = PAL.removeAttributes(
+      F->getContext(), Index, AttributeSet::get(F->getContext(), Index, B));
+#endif
+  F->setAttributes(PALNew);
+#endif
+}
+
+// enable fpmath flag UnsafeAlgebra
