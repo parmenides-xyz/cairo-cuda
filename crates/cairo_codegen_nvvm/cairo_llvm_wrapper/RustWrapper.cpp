@@ -181,3 +181,9 @@ extern "C" char *LLVMCairoGetLastError(void)
   return Ret;
 }
 
+extern "C" void LLVMCairoSetLastError(const char *Err)
+{
+  free((void *)LastError);
+  LastError = strdup(Err);
+}
+
