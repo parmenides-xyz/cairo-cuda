@@ -96,3 +96,16 @@ extern "C" void LLVMCairoSetFastMath(LLVMValueRef V)
   }
 }
 
+extern "C" void LLVMCairoSetAlgebraicMath(LLVMValueRef V)
+{
+  if (auto I = dyn_cast<Instruction>(unwrap<Value>(V)))
+  {
+    I->setHasAllowReassoc(true);
+#if LLVM_VERSION_GE(11, 0)
+    I->setHasAllowContract(true);
+#endif
+    I->setHasAllowReciprocal(true);
+    I->setHasNoSignedZeros(true);
+  }
+}
+
