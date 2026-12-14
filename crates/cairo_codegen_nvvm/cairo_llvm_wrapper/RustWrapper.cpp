@@ -187,3 +187,10 @@ extern "C" void LLVMCairoSetLastError(const char *Err)
   LastError = strdup(Err);
 }
 
+extern "C" LLVMContextRef LLVMCairoContextCreate(bool shouldDiscardNames)
+{
+  auto ctx = new LLVMContext();
+  ctx->setDiscardValueNames(shouldDiscardNames);
+  return wrap(ctx);
+}
+
