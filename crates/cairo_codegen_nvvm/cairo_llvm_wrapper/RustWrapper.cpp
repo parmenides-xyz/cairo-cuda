@@ -326,3 +326,26 @@ static Attribute rustAttribute(LLVMContext &Ctx, LLVMCairoAttribute Kind)
   return Attribute::get(Ctx, fromRust(Kind));
 }
 
+extern "C" void LLVMCairoAddCallSiteAttribute(LLVMValueRef Instr, unsigned Index,
+                                             LLVMCairoAttribute RustAttr)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  CallBase *Call = unwrap<CallBase>(Instr);
+  LLVMContext &Ctx = Call->getContext();
+  AttrBuilder B(Ctx);
+  B.addAttribute(rustAttribute(Ctx, RustAttr));
+  Call->setAttributes(Call->getAttributes().addAttributesAtIndex(Ctx, Index, B));
+#else
+  CallSite Call = CallSite(unwrap<Instruction>(Instr));
+  Attribute Attr = rustAttribute(Call->getContext(), RustAttr);
+#if LLVM_VERSION_GE(5, 0)
+  Call.addAttribute(Index, Attr);
+#else
+  AttrBuilder B(Attr);
+  Call.setAttributes(Call.getAttributes().addAttributes(
+      Call->getContext(), Index,
+      AttributeSet::get(Call->getContext(), Index, B)));
+#endif
+#endif
+}
+
