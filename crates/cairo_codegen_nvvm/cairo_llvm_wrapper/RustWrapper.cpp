@@ -174,3 +174,10 @@ LLVMCairoCreateMemoryBufferWithContentsOfFile(const char *Path)
   return wrap(BufOr.get().release());
 }
 
+extern "C" char *LLVMCairoGetLastError(void)
+{
+  char *Ret = LastError;
+  LastError = nullptr;
+  return Ret;
+}
+
