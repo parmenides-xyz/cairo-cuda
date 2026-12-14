@@ -215,3 +215,15 @@ extern "C" LLVMValueRef LLVMCairoGetNamedValue(LLVMModuleRef M, const char *Name
   return wrap(unwrap(M)->getNamedValue(StringRef(Name, NameLen)));
 }
 
+extern "C" LLVMValueRef LLVMCairoGetOrInsertFunction(LLVMModuleRef M,
+                                                    const char *Name,
+                                                    LLVMTypeRef FunctionTy)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  return wrap(unwrap(M)->getOrInsertFunction(StringRef(Name), unwrap<FunctionType>(FunctionTy)).getCallee());
+#else
+  return wrap(
+      unwrap(M)->getOrInsertFunction(Name, unwrap<FunctionType>(FunctionTy)));
+#endif
+}
+
