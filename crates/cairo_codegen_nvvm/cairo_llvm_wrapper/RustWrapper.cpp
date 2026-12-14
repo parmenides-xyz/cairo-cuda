@@ -78,3 +78,13 @@ extern "C" LLVMTypeRef LLVMCairoGetFunctionReturnType(LLVMValueRef V)
   return wrap(dyn_cast<llvm::Function>(unwrap<llvm::Value>(V))->getReturnType());
 }
 
+extern "C" LLVMValueRef
+LLVMCairoInsertPrivateGlobal(LLVMModuleRef M, LLVMTypeRef Ty)
+{
+  return wrap(new GlobalVariable(*unwrap(M),
+                                 unwrap(Ty),
+                                 false,
+                                 GlobalValue::PrivateLinkage,
+                                 nullptr));
+}
+
