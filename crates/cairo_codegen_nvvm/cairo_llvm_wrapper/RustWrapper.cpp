@@ -127,3 +127,21 @@ extern "C" LLVMValueRef LLVMCairoBuildMemCpy(LLVMBuilderRef B,
 #endif
 }
 
+extern "C" LLVMValueRef LLVMCairoBuildMemMove(LLVMBuilderRef B,
+                                             LLVMValueRef Dst, unsigned DstAlign,
+                                             LLVMValueRef Src, unsigned SrcAlign,
+                                             LLVMValueRef Size, bool IsVolatile)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  return wrap(unwrap(B)->CreateMemMove(
+      unwrap(Dst), MaybeAlign(DstAlign),
+      unwrap(Src), MaybeAlign(SrcAlign),
+      unwrap(Size), IsVolatile));
+#else
+  return wrap(unwrap(B)->CreateMemMove(
+      unwrap(Dst), DstAlign,
+      unwrap(Src), SrcAlign,
+      unwrap(Size), IsVolatile));
+#endif
+}
+
