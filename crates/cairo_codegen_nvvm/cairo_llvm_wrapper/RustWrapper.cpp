@@ -161,3 +161,16 @@ extern "C" LLVMValueRef LLVMCairoBuildMemSet(LLVMBuilderRef B,
 
 static LLVM_THREAD_LOCAL char *LastError;
 
+extern "C" LLVMMemoryBufferRef
+LLVMCairoCreateMemoryBufferWithContentsOfFile(const char *Path)
+{
+  ErrorOr<std::unique_ptr<MemoryBuffer>> BufOr =
+      MemoryBuffer::getFile(Path, -1, false);
+  if (!BufOr)
+  {
+    LLVMCairoSetLastError(BufOr.getError().message().c_str());
+    return nullptr;
+  }
+  return wrap(BufOr.get().release());
+}
+
