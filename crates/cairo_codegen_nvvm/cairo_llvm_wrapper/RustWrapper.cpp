@@ -499,3 +499,24 @@ extern "C" void LLVMCairoAddAlignmentAttr(LLVMValueRef Fn,
 #endif
 }
 
+extern "C" void LLVMCairoAddDereferenceableAttr(LLVMValueRef Fn, unsigned Index,
+                                               uint64_t Bytes)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  Function *A = unwrap<Function>(Fn);
+  LLVMContext &Ctx = A->getContext();
+  AttrBuilder B(Ctx);
+  B.addDereferenceableAttr(Bytes);
+  A->setAttributes(A->getAttributes().addAttributesAtIndex(Ctx, Index, B));
+#else
+  Function *A = unwrap<Function>(Fn);
+  AttrBuilder B;
+  B.addDereferenceableAttr(Bytes);
+#if LLVM_VERSION_GE(5, 0)
+  A->addAttributes(Index, B);
+#else
+  A->addAttributes(Index, AttributeSet::get(A->getContext(), Index, B));
+#endif
+#endif
+}
+
