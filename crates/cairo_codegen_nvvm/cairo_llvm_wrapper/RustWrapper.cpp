@@ -1768,3 +1768,14 @@ static FunctionType *LLVMCairoGetFunctionTypeForCallee(Value *Callee)
 }
 #endif
 
+extern "C" OperandBundleDef *LLVMCairoBuildOperandBundleDef(const char *Name,
+                                                           LLVMValueRef *Inputs,
+                                                           unsigned NumInputs)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  return new OperandBundleDef(Name, ArrayRef<Value *>(unwrap(Inputs), NumInputs));
+#else
+  return new OperandBundleDef(Name, makeArrayRef(unwrap(Inputs), NumInputs));
+#endif
+}
+
