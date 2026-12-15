@@ -631,3 +631,57 @@ extern "C" LLVMValueRef LLVMCairoBuildAtomicStore(LLVMBuilderRef B,
 #endif
 }
 
+extern "C" LLVMValueRef
+LLVMCairoBuildAtomicCmpXchg(LLVMBuilderRef B, LLVMValueRef Target,
+                           LLVMValueRef Old, LLVMValueRef Source,
+                           LLVMAtomicOrdering Order,
+                           LLVMAtomicOrdering FailureOrder, LLVMBool Weak)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  AtomicCmpXchgInst *ACXI = unwrap(B)->CreateAtomicCmpXchg(
+      unwrap(Target), unwrap(Old), unwrap(Source), MaybeAlign(), fromRust(Order),
+      fromRust(FailureOrder));
+#else
+  AtomicCmpXchgInst *ACXI = unwrap(B)->CreateAtomicCmpXchg(
+      unwrap(Target), unwrap(Old), unwrap(Source), fromRust(Order),
+      fromRust(FailureOrder));
+#endif
+  ACXI->setWeak(Weak);
+  return wrap(ACXI);
+}
+
+enum class LLVMCairoSynchronizationScope
+{
+  Other,
+  SingleThread,
+  CrossThread,
+};
+
+#if LLVM_VERSION_GE(5, 0)
+static SyncScope::ID fromRust(LLVMCairoSynchronizationScope Scope)
+{
+  switch (Scope)
+  {
+  case LLVMCairoSynchronizationScope::SingleThread:
+    return SyncScope::SingleThread;
+  case LLVMCairoSynchronizationScope::CrossThread:
+    return SyncScope::System;
+  default:
+    report_fatal_error("bad SynchronizationScope.");
+  }
+}
+#else
+static SynchronizationScope fromRust(LLVMCairoSynchronizationScope Scope)
+{
+  switch (Scope)
+  {
+  case LLVMCairoSynchronizationScope::SingleThread:
+    return SingleThread;
+  case LLVMCairoSynchronizationScope::CrossThread:
+    return CrossThread;
+  default:
+    report_fatal_error("bad SynchronizationScope.");
+  }
+}
+#endif
+
