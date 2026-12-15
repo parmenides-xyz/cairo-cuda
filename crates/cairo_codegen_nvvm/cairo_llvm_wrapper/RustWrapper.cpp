@@ -1688,3 +1688,10 @@ extern "C" void LLVMCairoSetInlineAsmDiagnosticHandler(
 }
 #endif
 
+extern "C" void LLVMCairoWriteSMDiagnosticToString(LLVMSMDiagnosticRef D,
+                                                  RustStringRef Str)
+{
+  RawRustStringOstream OS(Str);
+  unwrap(D)->print("", OS);
+}
+
