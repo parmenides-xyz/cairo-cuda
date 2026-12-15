@@ -1751,3 +1751,20 @@ extern "C" LLVMValueRef LLVMCairoBuildCatchSwitch(LLVMBuilderRef B,
                                            NumHandlers, Name));
 }
 
+extern "C" void LLVMCairoAddHandler(LLVMValueRef CatchSwitchRef,
+                                   LLVMBasicBlockRef Handler)
+{
+  Value *CatchSwitch = unwrap(CatchSwitchRef);
+  cast<CatchSwitchInst>(CatchSwitch)->addHandler(unwrap(Handler));
+}
+
+#if LLVM_VERSION_MAJOR >= 19
+static FunctionType *LLVMCairoGetFunctionTypeForCallee(Value *Callee)
+{
+  if (Function *Fn = dyn_cast<Function>(Callee->stripPointerCasts()))
+    return Fn->getFunctionType();
+
+  report_fatal_error("LLVMCairoBuildCall requires an explicit callee type on LLVM 21");
+}
+#endif
+
