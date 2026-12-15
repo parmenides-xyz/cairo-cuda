@@ -1385,3 +1385,12 @@ LLVMCairoDICompositeTypeReplaceArrays(LLVMCairoDIBuilderRef Builder,
                          DINodeArray(unwrap<MDTuple>(Params)));
 }
 
+extern "C" void
+LLVMCairoDICompositeTypeSetTypeArray(LLVMCairoDIBuilderRef Builder,
+                                    LLVMMetadataRef CompositeTy,
+                                    LLVMMetadataRef TyArray)
+{
+  DICompositeType *Tmp = unwrapDI<DICompositeType>(CompositeTy);
+  Builder->replaceArrays(Tmp, DINodeArray(unwrap<MDTuple>(TyArray)));
+}
+
