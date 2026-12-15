@@ -2150,3 +2150,16 @@ LLVMCairoBuildVectorReduceFMin(LLVMBuilderRef B, LLVMValueRef Src, bool NoNaN)
   return wrap(unwrap(B)->CreateFPMinReduce(unwrap(Src), NoNaN));
 #endif
 }
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceFMax(LLVMBuilderRef B, LLVMValueRef Src, bool NoNaN)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  (void)NoNaN;
+  return wrap(unwrap(B)->CreateFPMaxReduce(unwrap(Src)));
+#else
+  return wrap(unwrap(B)->CreateFPMaxReduce(unwrap(Src), NoNaN));
+#endif
+}
+
+#else
+
