@@ -1279,3 +1279,12 @@ LLVMCairoDIBuilderGetOrCreateSubrange(LLVMCairoDIBuilderRef Builder, int64_t Lo,
   return wrap(Builder->getOrCreateSubrange(Lo, Count));
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderGetOrCreateArray(LLVMCairoDIBuilderRef Builder,
+                                  LLVMMetadataRef *Ptr, unsigned Count)
+{
+  Metadata **DataValue = unwrap(Ptr);
+  return wrap(
+      Builder->getOrCreateArray(ArrayRef<Metadata *>(DataValue, Count)).get());
+}
+
