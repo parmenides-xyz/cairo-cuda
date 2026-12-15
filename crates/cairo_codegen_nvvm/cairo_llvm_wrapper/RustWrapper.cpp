@@ -2163,3 +2163,13 @@ LLVMCairoBuildVectorReduceFMax(LLVMBuilderRef B, LLVMValueRef Src, bool NoNaN)
 
 #else
 
+extern "C" LLVMValueRef
+    LLVMCairoBuildVectorReduceFAdd(LLVMBuilderRef, LLVMValueRef, LLVMValueRef)
+{
+  return nullptr;
+}
+extern "C" LLVMValueRef
+    LLVMCairoBuildVectorReduceFMul(LLVMBuilderRef, LLVMValueRef, LLVMValueRef)
+{
+  return nullptr;
+}
