@@ -990,3 +990,13 @@ extern "C" LLVMCairoDIBuilderRef LLVMCairoDIBuilderCreate(LLVMModuleRef M)
   return new DIBuilder(*unwrap(M));
 }
 
+extern "C" void LLVMCairoDIBuilderDispose(LLVMCairoDIBuilderRef Builder)
+{
+  delete Builder;
+}
+
+extern "C" void LLVMCairoDIBuilderFinalize(LLVMCairoDIBuilderRef Builder)
+{
+  Builder->finalize();
+}
+
