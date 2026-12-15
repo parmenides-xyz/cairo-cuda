@@ -685,3 +685,30 @@ static SynchronizationScope fromRust(LLVMCairoSynchronizationScope Scope)
 }
 #endif
 
+extern "C" LLVMValueRef
+LLVMCairoBuildAtomicFence(LLVMBuilderRef B, LLVMAtomicOrdering Order,
+                         LLVMCairoSynchronizationScope Scope)
+{
+  return wrap(unwrap(B)->CreateFence(fromRust(Order), fromRust(Scope)));
+}
+
+enum class LLVMCairoAsmDialect
+{
+  Other,
+  Att,
+  Intel,
+};
+
+static InlineAsm::AsmDialect fromRust(LLVMCairoAsmDialect Dialect)
+{
+  switch (Dialect)
+  {
+  case LLVMCairoAsmDialect::Att:
+    return InlineAsm::AD_ATT;
+  case LLVMCairoAsmDialect::Intel:
+    return InlineAsm::AD_Intel;
+  default:
+    report_fatal_error("bad AsmDialect.");
+  }
+}
+
