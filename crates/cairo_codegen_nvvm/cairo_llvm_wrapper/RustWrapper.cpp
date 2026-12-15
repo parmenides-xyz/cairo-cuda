@@ -974,3 +974,9 @@ extern "C" uint32_t LLVMCairoVersionMinor() { return LLVM_VERSION_MINOR; }
 
 extern "C" uint32_t LLVMCairoVersionMajor() { return LLVM_VERSION_MAJOR; }
 
+extern "C" void LLVMCairoAddModuleFlag(LLVMModuleRef M, const char *Name,
+                                      uint32_t Value)
+{
+  unwrap(M)->addModuleFlag(Module::Warning, Name, Value);
+}
+
