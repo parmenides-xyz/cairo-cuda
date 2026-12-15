@@ -1000,3 +1000,16 @@ extern "C" void LLVMCairoDIBuilderFinalize(LLVMCairoDIBuilderRef Builder)
   Builder->finalize();
 }
 
+extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateCompileUnit(
+    LLVMCairoDIBuilderRef Builder, unsigned Lang, LLVMMetadataRef FileRef,
+    const char *Producer, size_t ProducerLen, bool isOptimized, const char *Flags,
+    unsigned RuntimeVer, const char *SplitName, size_t SplitNameLen,
+    LLVMCairoDebugEmissionKind Kind, uint64_t DWOId, bool SplitDebugInlining)
+{
+  auto *File = unwrapDI<DIFile>(FileRef);
+  return wrap(Builder->createCompileUnit(
+      Lang, File, StringRef(Producer, ProducerLen), isOptimized, Flags,
+      RuntimeVer, StringRef(SplitName, SplitNameLen), fromRust(Kind), DWOId,
+      SplitDebugInlining));
+}
+
