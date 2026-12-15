@@ -1675,3 +1675,16 @@ extern "C" LLVMTypeKind LLVMCairoGetTypeKind(LLVMTypeRef Ty)
 DEFINE_SIMPLE_CONVERSION_FUNCTIONS(SMDiagnostic, LLVMSMDiagnosticRef)
 
 #if LLVM_VERSION_MAJOR >= 19
+extern "C" void LLVMCairoSetInlineAsmDiagnosticHandler(LLVMContextRef,
+                                                      void *,
+                                                      void *)
+{
+}
+#else
+extern "C" void LLVMCairoSetInlineAsmDiagnosticHandler(
+    LLVMContextRef C, LLVMContext::InlineAsmDiagHandlerTy H, void *CX)
+{
+  unwrap(C)->setInlineAsmDiagnosticHandler(H, CX);
+}
+#endif
+
