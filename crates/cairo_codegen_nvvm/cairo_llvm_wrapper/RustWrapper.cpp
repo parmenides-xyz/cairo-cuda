@@ -2036,3 +2036,14 @@ extern "C" LLVMValueRef LLVMCairoBuildIntCast(LLVMBuilderRef B, LLVMValueRef Val
   return wrap(unwrap(B)->CreateIntCast(unwrap(Val), unwrap(DestTy), isSigned, ""));
 }
 
+extern "C" void LLVMCairoSetVisibility(LLVMValueRef V,
+                                      LLVMCairoVisibility RustVisibility)
+{
+  LLVMSetVisibility(V, fromRust(RustVisibility));
+}
+
+struct LLVMCairoModuleBuffer
+{
+  std::string data;
+};
+
