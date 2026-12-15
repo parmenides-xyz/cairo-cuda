@@ -1847,3 +1847,10 @@ LLVMCairoBuildInvoke(LLVMBuilderRef B, LLVMValueRef Fn, LLVMValueRef *Args,
 #endif
 }
 
+extern "C" void LLVMCairoPositionBuilderAtStart(LLVMBuilderRef B,
+                                               LLVMBasicBlockRef BB)
+{
+  auto Point = unwrap(BB)->getFirstInsertionPt();
+  unwrap(B)->SetInsertPoint(unwrap(BB), Point);
+}
+
