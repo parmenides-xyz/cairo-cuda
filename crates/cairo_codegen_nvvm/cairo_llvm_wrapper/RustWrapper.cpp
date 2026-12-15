@@ -1039,3 +1039,40 @@ LLVMCairoDIBuilderCreateSubroutineType(LLVMCairoDIBuilderRef Builder,
       DITypeRefArray(unwrap<MDTuple>(ParameterTypes))));
 }
 
+extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateFunction(
+    LLVMCairoDIBuilderRef Builder, LLVMMetadataRef Scope, const char *Name,
+    const char *LinkageName, LLVMMetadataRef File, unsigned LineNo,
+    LLVMMetadataRef Ty, bool IsLocalToUnit, bool IsDefinition,
+    unsigned ScopeLine, LLVMCairoDIFlags Flags, bool IsOptimized,
+    LLVMValueRef MaybeFn, LLVMMetadataRef TParam, LLVMMetadataRef Decl)
+{
+  DITemplateParameterArray TParams =
+      DITemplateParameterArray(unwrap<MDTuple>(TParam));
+#if LLVM_VERSION_MAJOR >= 19
+  DISubprogram::DISPFlags SPFlags = DISubprogram::DISPFlags::SPFlagZero;
+  if (IsLocalToUnit)
+    SPFlags |= DISubprogram::DISPFlags::SPFlagLocalToUnit;
+  if (IsDefinition)
+    SPFlags |= DISubprogram::DISPFlags::SPFlagDefinition;
+  if (IsOptimized)
+    SPFlags |= DISubprogram::DISPFlags::SPFlagOptimized;
+  if (isSet(Flags & LLVMCairoDIFlags::FlagMainSubprogram))
+    SPFlags |= DISubprogram::DISPFlags::SPFlagMainSubprogram;
+
+  DISubprogram *Sub = Builder->createFunction(
+      unwrapDI<DIScope>(Scope), StringRef(Name ? Name : ""),
+      StringRef(LinkageName ? LinkageName : ""), unwrapDI<DIFile>(File),
+      LineNo, unwrapDI<DISubroutineType>(Ty), ScopeLine, fromRust(Flags),
+      SPFlags, TParams, unwrapDIPtr<DISubprogram>(Decl));
+#else
+  DISubprogram *Sub = Builder->createFunction(
+      unwrapDI<DIScope>(Scope), Name, LinkageName, unwrapDI<DIFile>(File),
+      LineNo, unwrapDI<DISubroutineType>(Ty), IsLocalToUnit, IsDefinition,
+      ScopeLine, fromRust(Flags), IsOptimized, TParams,
+      unwrapDIPtr<DISubprogram>(Decl));
+#endif
+  if (MaybeFn)
+    unwrap<Function>(MaybeFn)->setSubprogram(Sub);
+  return wrap(Sub);
+}
+
