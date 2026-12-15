@@ -725,3 +725,15 @@ LLVMCairoInlineAsm(LLVMTypeRef Ty, char *AsmString, size_t AsmStringLen,
 }
 
 // added from new rustc
+extern "C" bool LLVMCairoInlineAsmVerify(LLVMTypeRef Ty, char *Constraints,
+                                        size_t ConstraintsLen)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  return !llvm::errorToBool(InlineAsm::verify(
+      unwrap<FunctionType>(Ty), StringRef(Constraints, ConstraintsLen)));
+#else
+  return InlineAsm::Verify(unwrap<FunctionType>(Ty),
+                           StringRef(Constraints, ConstraintsLen));
+#endif
+}
+
