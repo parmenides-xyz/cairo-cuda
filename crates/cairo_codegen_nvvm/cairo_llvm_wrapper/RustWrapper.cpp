@@ -1952,3 +1952,11 @@ extern "C" LLVMCairoLinkage LLVMCairoGetLinkage(LLVMValueRef V)
   return toRust(LLVMGetLinkage(V));
 }
 
+extern "C" void LLVMCairoSetLinkage(LLVMValueRef V,
+                                   LLVMCairoLinkage RustLinkage)
+{
+  LLVMSetLinkage(V, fromRust(RustLinkage));
+}
+
+// Returns true if both high and low were successfully set. Fails in case constant wasn’t any of
+// the common sizes (1, 8, 16, 32, 64, 128 bits)
