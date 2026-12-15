@@ -2024,3 +2024,15 @@ static LLVMVisibility fromRust(LLVMCairoVisibility Vis)
   report_fatal_error("Invalid LLVMCairoVisibility value!");
 }
 
+extern "C" LLVMCairoVisibility LLVMCairoGetVisibility(LLVMValueRef V)
+{
+  return toRust(LLVMGetVisibility(V));
+}
+
+// Oh hey, a binding that makes sense for once? (because LLVM’s own do not)
+extern "C" LLVMValueRef LLVMCairoBuildIntCast(LLVMBuilderRef B, LLVMValueRef Val,
+                                             LLVMTypeRef DestTy, bool isSigned)
+{
+  return wrap(unwrap(B)->CreateIntCast(unwrap(Val), unwrap(DestTy), isSigned, ""));
+}
+
