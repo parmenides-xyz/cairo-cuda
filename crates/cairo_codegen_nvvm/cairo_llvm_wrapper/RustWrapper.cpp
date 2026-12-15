@@ -2115,3 +2115,13 @@ LLVMCairoBuildVectorReduceMul(LLVMBuilderRef B, LLVMValueRef Src)
 {
   return wrap(unwrap(B)->CreateMulReduce(unwrap(Src)));
 }
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceAnd(LLVMBuilderRef B, LLVMValueRef Src)
+{
+  return wrap(unwrap(B)->CreateAndReduce(unwrap(Src)));
+}
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceOr(LLVMBuilderRef B, LLVMValueRef Src)
+{
+  return wrap(unwrap(B)->CreateOrReduce(unwrap(Src)));
+}
