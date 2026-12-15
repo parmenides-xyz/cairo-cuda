@@ -1423,3 +1423,9 @@ LLVMCairoDILocationCloneWithBaseDiscriminator(LLVMMetadataRef Location,
 #endif
 }
 
+extern "C" void LLVMCairoWriteTypeToString(LLVMTypeRef Ty, RustStringRef Str)
+{
+  RawRustStringOstream OS(Str);
+  unwrap<llvm::Type>(Ty)->print(OS);
+}
+
