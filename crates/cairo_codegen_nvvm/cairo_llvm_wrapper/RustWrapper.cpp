@@ -1728,3 +1728,11 @@ LLVMCairoBuildCatchPad(LLVMBuilderRef B, LLVMValueRef ParentPad,
       unwrap(ParentPad), ArrayRef<Value *>(Args, ArgCount), Name));
 }
 
+extern "C" LLVMValueRef LLVMCairoBuildCatchRet(LLVMBuilderRef B,
+                                              LLVMValueRef Pad,
+                                              LLVMBasicBlockRef BB)
+{
+  return wrap(unwrap(B)->CreateCatchRet(cast<CatchPadInst>(unwrap(Pad)),
+                                        unwrap(BB)));
+}
+
