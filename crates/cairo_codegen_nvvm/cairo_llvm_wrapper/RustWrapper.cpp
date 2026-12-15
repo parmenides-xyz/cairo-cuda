@@ -1779,3 +1779,8 @@ extern "C" OperandBundleDef *LLVMCairoBuildOperandBundleDef(const char *Name,
 #endif
 }
 
+extern "C" void LLVMCairoFreeOperandBundleDef(OperandBundleDef *Bundle)
+{
+  delete Bundle;
+}
+
