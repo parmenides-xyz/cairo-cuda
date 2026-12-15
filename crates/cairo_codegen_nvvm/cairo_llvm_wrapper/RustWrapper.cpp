@@ -1411,3 +1411,15 @@ LLVMCairoDIBuilderCreateDebugLocation(unsigned Line,
 #endif
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDILocationCloneWithBaseDiscriminator(LLVMMetadataRef Location,
+                                             unsigned BD) {
+  DILocation *Loc = unwrapDIPtr<DILocation>(Location);
+#if LLVM_VERSION_LT(8, 0)
+  return wrap(Loc->setBaseDiscriminator(BD));
+#else
+  auto NewLoc = Loc->cloneWithBaseDiscriminator(BD);
+  return wrap(NewLoc.has_value() ? NewLoc.value() : nullptr);
+#endif
+}
+
