@@ -2080,3 +2080,9 @@ LLVMCairoModuleBufferPtr(const LLVMCairoModuleBuffer *Buffer)
   return Buffer->data.data();
 }
 
+extern "C" size_t
+LLVMCairoModuleBufferLen(const LLVMCairoModuleBuffer *Buffer)
+{
+  return Buffer->data.length();
+}
+
