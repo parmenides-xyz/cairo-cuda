@@ -1854,3 +1854,14 @@ extern "C" void LLVMCairoPositionBuilderAtStart(LLVMBuilderRef B,
   unwrap(B)->SetInsertPoint(unwrap(BB), Point);
 }
 
+extern "C" void LLVMCairoSetComdat(LLVMModuleRef M, LLVMValueRef V,
+                                  const char *Name)
+{
+  Triple TargetTriple(unwrap(M)->getTargetTriple());
+  GlobalObject *GV = unwrap<GlobalObject>(V);
+  if (!TargetTriple.isOSBinFormatMachO())
+  {
+    GV->setComdat(unwrap(M)->getOrInsertComdat(Name));
+  }
+}
+
