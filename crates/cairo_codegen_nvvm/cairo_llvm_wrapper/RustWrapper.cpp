@@ -1288,3 +1288,31 @@ LLVMCairoDIBuilderGetOrCreateArray(LLVMCairoDIBuilderRef Builder,
       Builder->getOrCreateArray(ArrayRef<Metadata *>(DataValue, Count)).get());
 }
 
+extern "C" LLVMValueRef LLVMCairoDIBuilderInsertDeclareAtEnd(
+    LLVMCairoDIBuilderRef Builder, LLVMValueRef V, LLVMMetadataRef VarInfo,
+    int64_t *AddrOps, unsigned AddrOpsCount, LLVMMetadataRef DL,
+    LLVMBasicBlockRef InsertAtEnd)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  SmallVector<uint64_t, 8> AddrOpsStorage;
+  AddrOpsStorage.reserve(AddrOpsCount);
+  for (unsigned I = 0; I < AddrOpsCount; ++I)
+    AddrOpsStorage.push_back(static_cast<uint64_t>(AddrOps[I]));
+
+  DbgInstPtr Declare = Builder->insertDeclare(
+      unwrap(V), unwrap<DILocalVariable>(VarInfo),
+      Builder->createExpression(ArrayRef<uint64_t>(AddrOpsStorage)),
+      DebugLoc(cast<MDNode>(unwrap(DL))),
+      unwrap(InsertAtEnd));
+  if (Instruction *Inst = Declare.dyn_cast<Instruction *>())
+    return wrap(Inst);
+  return nullptr;
+#else
+  return wrap(Builder->insertDeclare(
+      unwrap(V), unwrap<DILocalVariable>(VarInfo),
+      Builder->createExpression(llvm::ArrayRef<int64_t>(AddrOps, AddrOpsCount)),
+      DebugLoc(cast<MDNode>(unwrap(DL))),
+      unwrap(InsertAtEnd)));
+#endif
+}
+
