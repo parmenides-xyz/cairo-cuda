@@ -2074,3 +2074,9 @@ LLVMCairoModuleBufferFree(LLVMCairoModuleBuffer *Buffer)
   delete Buffer;
 }
 
+extern "C" const void *
+LLVMCairoModuleBufferPtr(const LLVMCairoModuleBuffer *Buffer)
+{
+  return Buffer->data.data();
+}
+
