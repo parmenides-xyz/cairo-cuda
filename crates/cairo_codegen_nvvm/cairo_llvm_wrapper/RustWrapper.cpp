@@ -1805,3 +1805,21 @@ extern "C" LLVMValueRef LLVMCairoBuildCall(LLVMBuilderRef B, LLVMValueRef Fn,
 #endif
 }
 
+extern "C" LLVMValueRef LLVMCairoBuildCall2(LLVMBuilderRef B, LLVMTypeRef FnTy,
+                                           LLVMValueRef Fn, LLVMValueRef *Args,
+                                           unsigned NumArgs,
+                                           OperandBundleDef *Bundle,
+                                           const char *Name)
+{
+  assert(Bundle == nullptr && "LLVM 7 lacks CreateCall(FunctionType, ..., Bundles)");
+#if LLVM_VERSION_MAJOR >= 19
+  return wrap(unwrap(B)->CreateCall(
+      unwrap<FunctionType>(FnTy), unwrap(Fn),
+      ArrayRef<Value *>(unwrap(Args), NumArgs), Name));
+#else
+  return wrap(unwrap(B)->CreateCall(
+      unwrap<FunctionType>(FnTy), unwrap(Fn),
+      makeArrayRef(unwrap(Args), NumArgs), Name));
+#endif
+}
+
