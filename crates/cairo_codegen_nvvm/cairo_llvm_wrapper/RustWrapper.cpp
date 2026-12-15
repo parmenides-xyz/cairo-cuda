@@ -1495,3 +1495,9 @@ extern "C" LLVMTypeRef LLVMCairoArrayType(LLVMTypeRef ElementTy,
 
 DEFINE_SIMPLE_CONVERSION_FUNCTIONS(Twine, LLVMTwineRef)
 
+extern "C" void LLVMCairoWriteTwineToString(LLVMTwineRef T, RustStringRef Str)
+{
+  RawRustStringOstream OS(Str);
+  unwrap(T)->print(OS);
+}
+
