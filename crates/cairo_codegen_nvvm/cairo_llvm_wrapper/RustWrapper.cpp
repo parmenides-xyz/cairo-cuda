@@ -1083,3 +1083,15 @@ LLVMCairoDIBuilderCreateBasicType(LLVMCairoDIBuilderRef Builder, const char *Nam
   return wrap(Builder->createBasicType(StringRef(Name, NameLen), SizeInBits, Encoding));
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateTypedef(LLVMCairoDIBuilderRef Builder,
+                               LLVMMetadataRef Type, const char *Name,
+                               size_t NameLen, LLVMMetadataRef File,
+                               unsigned LineNo, LLVMMetadataRef Scope)
+{
+  return wrap(Builder->createTypedef(
+      unwrap<DIType>(Type), StringRef(Name, NameLen), unwrap<DIFile>(File),
+      LineNo, unwrapDIPtr<DIScope>(Scope)));
+}
+
+
