@@ -2183,3 +2183,13 @@ extern "C" LLVMValueRef
 {
   return nullptr;
 }
+extern "C" LLVMValueRef
+    LLVMCairoBuildVectorReduceAnd(LLVMBuilderRef, LLVMValueRef)
+{
+  return nullptr;
+}
+extern "C" LLVMValueRef
+    LLVMCairoBuildVectorReduceOr(LLVMBuilderRef, LLVMValueRef)
+{
+  return nullptr;
+}
