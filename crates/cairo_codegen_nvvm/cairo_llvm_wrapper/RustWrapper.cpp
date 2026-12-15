@@ -1252,3 +1252,13 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateVariable(
   }
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateArrayType(LLVMCairoDIBuilderRef Builder, uint64_t Size,
+                                 uint32_t AlignInBits, LLVMMetadataRef Ty,
+                                 LLVMMetadataRef Subscripts)
+{
+  return wrap(
+      Builder->createArrayType(Size, AlignInBits, unwrapDI<DIType>(Ty),
+                               DINodeArray(unwrapDI<MDTuple>(Subscripts))));
+}
+
