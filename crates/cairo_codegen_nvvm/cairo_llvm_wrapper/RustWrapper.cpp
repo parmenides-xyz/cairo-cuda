@@ -602,3 +602,16 @@ extern "C" void LLVMCairoSetHasUnsafeAlgebra(LLVMValueRef V)
   }
 }
 
+extern "C" LLVMValueRef
+LLVMCairoBuildAtomicLoad(LLVMBuilderRef B, LLVMValueRef Source, const char *Name,
+                        LLVMAtomicOrdering Order)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  report_fatal_error("LLVMCairoBuildAtomicLoad requires a type-aware LLVM 21 wrapper");
+#else
+  LoadInst *LI = new LoadInst(unwrap(Source), 0);
+  LI->setAtomic(fromRust(Order));
+  return wrap(unwrap(B)->Insert(LI, Name));
+#endif
+}
+
