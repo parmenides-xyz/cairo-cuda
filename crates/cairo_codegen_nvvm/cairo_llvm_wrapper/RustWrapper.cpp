@@ -1719,3 +1719,12 @@ extern "C" LLVMValueRef LLVMCairoBuildCleanupRet(LLVMBuilderRef B,
   return wrap(unwrap(B)->CreateCleanupRet(Inst, unwrap(UnwindBB)));
 }
 
+extern "C" LLVMValueRef
+LLVMCairoBuildCatchPad(LLVMBuilderRef B, LLVMValueRef ParentPad,
+                      unsigned ArgCount, LLVMValueRef *LLArgs, const char *Name)
+{
+  Value **Args = unwrap(LLArgs);
+  return wrap(unwrap(B)->CreateCatchPad(
+      unwrap(ParentPad), ArrayRef<Value *>(Args, ArgCount), Name));
+}
+
