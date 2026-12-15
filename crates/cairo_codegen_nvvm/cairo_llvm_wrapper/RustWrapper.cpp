@@ -1347,3 +1347,17 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateUnionType(
       DINodeArray(unwrapDI<MDTuple>(Elements)), RunTimeLang, StringRef(UniqueId, UniqueIdLen)));
 }
 
+extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateTemplateTypeParameter(
+    LLVMCairoDIBuilderRef Builder, LLVMMetadataRef Scope, const char *Name,
+    size_t NameLen, LLVMMetadataRef Ty)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  return wrap(Builder->createTemplateTypeParameter(
+      unwrapDI<DIDescriptor>(Scope), StringRef(Name, NameLen),
+      unwrapDI<DIType>(Ty), false));
+#else
+  return wrap(Builder->createTemplateTypeParameter(
+      unwrapDI<DIDescriptor>(Scope), StringRef(Name, NameLen), unwrapDI<DIType>(Ty)));
+#endif
+}
+
