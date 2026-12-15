@@ -712,3 +712,16 @@ static InlineAsm::AsmDialect fromRust(LLVMCairoAsmDialect Dialect)
   }
 }
 
+extern "C" LLVMValueRef
+LLVMCairoInlineAsm(LLVMTypeRef Ty, char *AsmString, size_t AsmStringLen,
+                  char *Constraints, size_t ConstraintsLen,
+                  LLVMBool HasSideEffects, LLVMBool IsAlignStack,
+                  LLVMCairoAsmDialect Dialect)
+{
+  return wrap(InlineAsm::get(unwrap<FunctionType>(Ty),
+                             StringRef(AsmString, AsmStringLen),
+                             StringRef(Constraints, ConstraintsLen),
+                             HasSideEffects, IsAlignStack, fromRust(Dialect)));
+}
+
+// added from new rustc
