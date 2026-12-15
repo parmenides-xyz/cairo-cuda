@@ -1181,3 +1181,12 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateLexicalBlock(
                                           unwrapDI<DIFile>(File), Line, Col));
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateLexicalBlockFile(LLVMCairoDIBuilderRef Builder,
+                                        LLVMMetadataRef Scope,
+                                        LLVMMetadataRef File)
+{
+  return wrap(Builder->createLexicalBlockFile(unwrapDI<DIDescriptor>(Scope),
+                                              unwrapDI<DIFile>(File)));
+}
+
