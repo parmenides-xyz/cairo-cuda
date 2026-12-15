@@ -737,3 +737,231 @@ extern "C" bool LLVMCairoInlineAsmVerify(LLVMTypeRef Ty, char *Constraints,
 #endif
 }
 
+extern "C" void LLVMCairoAppendModuleInlineAsm(LLVMModuleRef M, const char *Asm, size_t AsmLen)
+{
+  unwrap(M)->appendModuleInlineAsm(StringRef(Asm, AsmLen));
+}
+
+typedef DIBuilder *LLVMCairoDIBuilderRef;
+
+#if LLVM_VERSION_LT(5, 0)
+typedef struct LLVMOpaqueMetadata *LLVMMetadataRef;
+
+namespace llvm
+{
+  DEFINE_ISA_CONVERSION_FUNCTIONS(Metadata, LLVMMetadataRef)
+
+  inline Metadata **unwrap(LLVMMetadataRef *Vals)
+  {
+    return reinterpret_cast<Metadata **>(Vals);
+  }
+}
+#endif
+
+template <typename DIT>
+DIT *unwrapDIPtr(LLVMMetadataRef Ref)
+{
+  return (DIT *)(Ref ? unwrap<MDNode>(Ref) : nullptr);
+}
+
+#define DIDescriptor DIScope
+#define DIArray DINodeArray
+#define unwrapDI unwrapDIPtr
+
+// These values **must** match debuginfo::DIFlags! They also *happen*
+// to match LLVM, but that isn't required as we do giant sets of
+// matching below. The value shouldn't be directly passed to LLVM.
+enum class LLVMCairoDIFlags : uint32_t
+{
+  FlagZero = 0,
+  FlagPrivate = 1,
+  FlagProtected = 2,
+  FlagPublic = 3,
+  FlagFwdDecl = (1 << 2),
+  FlagAppleBlock = (1 << 3),
+  FlagBlockByrefStruct = (1 << 4),
+  FlagVirtual = (1 << 5),
+  FlagArtificial = (1 << 6),
+  FlagExplicit = (1 << 7),
+  FlagPrototyped = (1 << 8),
+  FlagObjcClassComplete = (1 << 9),
+  FlagObjectPointer = (1 << 10),
+  FlagVector = (1 << 11),
+  FlagStaticMember = (1 << 12),
+  FlagLValueReference = (1 << 13),
+  FlagRValueReference = (1 << 14),
+  FlagExternalTypeRef = (1 << 15),
+  FlagIntroducedVirtual = (1 << 18),
+  FlagBitField = (1 << 19),
+  FlagNoReturn = (1 << 20),
+  FlagMainSubprogram = (1 << 21),
+  // Do not add values that are not supported by the minimum LLVM
+  // version we support! see llvm/include/llvm/IR/DebugInfoFlags.def
+};
+
+inline LLVMCairoDIFlags operator&(LLVMCairoDIFlags A, LLVMCairoDIFlags B)
+{
+  return static_cast<LLVMCairoDIFlags>(static_cast<uint32_t>(A) &
+                                      static_cast<uint32_t>(B));
+}
+
+inline LLVMCairoDIFlags operator|(LLVMCairoDIFlags A, LLVMCairoDIFlags B)
+{
+  return static_cast<LLVMCairoDIFlags>(static_cast<uint32_t>(A) |
+                                      static_cast<uint32_t>(B));
+}
+
+inline LLVMCairoDIFlags &operator|=(LLVMCairoDIFlags &A, LLVMCairoDIFlags B)
+{
+  return A = A | B;
+}
+
+inline bool isSet(LLVMCairoDIFlags F) { return F != LLVMCairoDIFlags::FlagZero; }
+
+inline LLVMCairoDIFlags visibility(LLVMCairoDIFlags F)
+{
+  return static_cast<LLVMCairoDIFlags>(static_cast<uint32_t>(F) & 0x3);
+}
+
+static DINode::DIFlags fromRust(LLVMCairoDIFlags Flags)
+{
+  DINode::DIFlags Result = DINode::DIFlags::FlagZero;
+
+  switch (visibility(Flags))
+  {
+  case LLVMCairoDIFlags::FlagPrivate:
+    Result |= DINode::DIFlags::FlagPrivate;
+    break;
+  case LLVMCairoDIFlags::FlagProtected:
+    Result |= DINode::DIFlags::FlagProtected;
+    break;
+  case LLVMCairoDIFlags::FlagPublic:
+    Result |= DINode::DIFlags::FlagPublic;
+    break;
+  default:
+    // The rest are handled below
+    break;
+  }
+
+  if (isSet(Flags & LLVMCairoDIFlags::FlagFwdDecl))
+  {
+    Result |= DINode::DIFlags::FlagFwdDecl;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagAppleBlock))
+  {
+    Result |= DINode::DIFlags::FlagAppleBlock;
+  }
+#if LLVM_VERSION_MAJOR < 19
+  if (isSet(Flags & LLVMCairoDIFlags::FlagBlockByrefStruct))
+  {
+    Result |= DINode::DIFlags::FlagBlockByrefStruct;
+  }
+#endif
+  if (isSet(Flags & LLVMCairoDIFlags::FlagVirtual))
+  {
+    Result |= DINode::DIFlags::FlagVirtual;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagArtificial))
+  {
+    Result |= DINode::DIFlags::FlagArtificial;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagExplicit))
+  {
+    Result |= DINode::DIFlags::FlagExplicit;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagPrototyped))
+  {
+    Result |= DINode::DIFlags::FlagPrototyped;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagObjcClassComplete))
+  {
+    Result |= DINode::DIFlags::FlagObjcClassComplete;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagObjectPointer))
+  {
+    Result |= DINode::DIFlags::FlagObjectPointer;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagVector))
+  {
+    Result |= DINode::DIFlags::FlagVector;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagStaticMember))
+  {
+    Result |= DINode::DIFlags::FlagStaticMember;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagLValueReference))
+  {
+    Result |= DINode::DIFlags::FlagLValueReference;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagRValueReference))
+  {
+    Result |= DINode::DIFlags::FlagRValueReference;
+  }
+#if LLVM_VERSION_LE(4, 0)
+  if (isSet(Flags & LLVMCairoDIFlags::FlagExternalTypeRef))
+  {
+    Result |= DINode::DIFlags::FlagExternalTypeRef;
+  }
+#endif
+  if (isSet(Flags & LLVMCairoDIFlags::FlagIntroducedVirtual))
+  {
+    Result |= DINode::DIFlags::FlagIntroducedVirtual;
+  }
+  if (isSet(Flags & LLVMCairoDIFlags::FlagBitField))
+  {
+    Result |= DINode::DIFlags::FlagBitField;
+  }
+#if LLVM_RUSTLLVM || LLVM_VERSION_GE(4, 0)
+  if (isSet(Flags & LLVMCairoDIFlags::FlagNoReturn))
+  {
+    Result |= DINode::DIFlags::FlagNoReturn;
+  }
+#if LLVM_VERSION_MAJOR < 19
+  if (isSet(Flags & LLVMCairoDIFlags::FlagMainSubprogram))
+  {
+    Result |= DINode::DIFlags::FlagMainSubprogram;
+  }
+#endif
+#endif
+
+  return Result;
+}
+
+enum class LLVMCairoDebugEmissionKind {
+  NoDebug,
+  FullDebug,
+  LineTablesOnly,
+};
+
+static DICompileUnit::DebugEmissionKind fromRust(LLVMCairoDebugEmissionKind Kind) {
+  switch (Kind) {
+  case LLVMCairoDebugEmissionKind::NoDebug:
+    return DICompileUnit::DebugEmissionKind::NoDebug;
+  case LLVMCairoDebugEmissionKind::FullDebug:
+    return DICompileUnit::DebugEmissionKind::FullDebug;
+  case LLVMCairoDebugEmissionKind::LineTablesOnly:
+    return DICompileUnit::DebugEmissionKind::LineTablesOnly;
+  default:
+    report_fatal_error("bad DebugEmissionKind.");
+  }
+}
+
+enum class LLVMCairoChecksumKind {
+  None,
+  MD5,
+  SHA1,
+};
+
+static Optional<DIFile::ChecksumKind> fromRust(LLVMCairoChecksumKind Kind) {
+  switch (Kind) {
+  case LLVMCairoChecksumKind::None:
+    return Optional<DIFile::ChecksumKind>{};
+  case LLVMCairoChecksumKind::MD5:
+    return DIFile::ChecksumKind::CSK_MD5;
+  case LLVMCairoChecksumKind::SHA1:
+    return DIFile::ChecksumKind::CSK_SHA1;
+  default:
+    report_fatal_error("bad ChecksumKind.");
+  }
+}
+
