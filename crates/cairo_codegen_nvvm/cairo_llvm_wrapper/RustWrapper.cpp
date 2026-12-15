@@ -1711,3 +1711,11 @@ extern "C" LLVMValueRef LLVMCairoBuildCleanupPad(LLVMBuilderRef B,
       unwrap(ParentPad), ArrayRef<Value *>(Args, ArgCount), Name));
 }
 
+extern "C" LLVMValueRef LLVMCairoBuildCleanupRet(LLVMBuilderRef B,
+                                                LLVMValueRef CleanupPad,
+                                                LLVMBasicBlockRef UnwindBB)
+{
+  CleanupPadInst *Inst = cast<CleanupPadInst>(unwrap(CleanupPad));
+  return wrap(unwrap(B)->CreateCleanupRet(Inst, unwrap(UnwindBB)));
+}
+
