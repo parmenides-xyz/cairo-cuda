@@ -1611,3 +1611,11 @@ static LLVMCairoDiagnosticKind toRust(DiagnosticKind Kind)
   }
 }
 
+extern "C" LLVMCairoDiagnosticKind
+LLVMCairoGetDiagInfoKind(LLVMDiagnosticInfoRef DI)
+{
+  return toRust((DiagnosticKind)unwrap(DI)->getKind());
+}
+// This is kept distinct from LLVMGetTypeKind, because when
+// a new type kind is added, the Rust-side enum must be
+// updated or UB will result.
