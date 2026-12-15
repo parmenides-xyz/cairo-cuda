@@ -1232,3 +1232,23 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateStaticVariable(
   return wrap(VarExpr);
 }
 
+extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateVariable(
+    LLVMCairoDIBuilderRef Builder, unsigned Tag, LLVMMetadataRef Scope,
+    const char *Name, LLVMMetadataRef File, unsigned LineNo,
+    LLVMMetadataRef Ty, bool AlwaysPreserve, LLVMCairoDIFlags Flags,
+    unsigned ArgNo, uint32_t AlignInBits)
+{
+  if (Tag == 0x100)
+  { // DW_TAG_auto_variable
+    return wrap(Builder->createAutoVariable(
+        unwrapDI<DIDescriptor>(Scope), Name, unwrapDI<DIFile>(File), LineNo,
+        unwrapDI<DIType>(Ty), AlwaysPreserve, fromRust(Flags), AlignInBits));
+  }
+  else
+  {
+    return wrap(Builder->createParameterVariable(
+        unwrapDI<DIDescriptor>(Scope), Name, ArgNo, unwrapDI<DIFile>(File),
+        LineNo, unwrapDI<DIType>(Ty), AlwaysPreserve, fromRust(Flags)));
+  }
+}
+
