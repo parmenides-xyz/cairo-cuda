@@ -1324,3 +1324,14 @@ LLVMCairoDIBuilderCreateEnumerator(LLVMCairoDIBuilderRef Builder,
   return wrap(Builder->createEnumerator(StringRef(Name, NameLen), Val, IsUnsigned));
 }
 
+extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateEnumerationType(
+    LLVMCairoDIBuilderRef Builder, LLVMMetadataRef Scope, const char *Name,
+    size_t NameLen, LLVMMetadataRef File, unsigned LineNumber, uint64_t SizeInBits,
+    uint32_t AlignInBits, LLVMMetadataRef Elements, LLVMMetadataRef ClassTy)
+{
+  return wrap(Builder->createEnumerationType(
+      unwrapDI<DIDescriptor>(Scope), StringRef(Name, NameLen), unwrapDI<DIFile>(File), LineNumber,
+      SizeInBits, AlignInBits, DINodeArray(unwrapDI<MDTuple>(Elements)),
+      unwrapDI<DIType>(ClassTy)));
+}
+
