@@ -1555,3 +1555,59 @@ LLVMCairoUnpackInlineAsmDiagnostic(LLVMDiagnosticInfoRef DI, unsigned *CookieOut
   *InstructionOut = wrap(IA->getInstruction());
 }
 
+extern "C" void LLVMCairoWriteDiagnosticInfoToString(LLVMDiagnosticInfoRef DI,
+                                                    RustStringRef Str)
+{
+  RawRustStringOstream OS(Str);
+  DiagnosticPrinterRawOStream DP(OS);
+  unwrap(DI)->print(DP);
+}
+
+enum class LLVMCairoDiagnosticKind
+{
+  Other,
+  InlineAsm,
+  StackSize,
+  DebugMetadataVersion,
+  SampleProfile,
+  OptimizationRemark,
+  OptimizationRemarkMissed,
+  OptimizationRemarkAnalysis,
+  OptimizationRemarkAnalysisFPCommute,
+  OptimizationRemarkAnalysisAliasing,
+  OptimizationRemarkOther,
+  OptimizationFailure,
+  PGOProfile,
+};
+
+static LLVMCairoDiagnosticKind toRust(DiagnosticKind Kind)
+{
+  switch (Kind)
+  {
+  case DK_InlineAsm:
+    return LLVMCairoDiagnosticKind::InlineAsm;
+  case DK_StackSize:
+    return LLVMCairoDiagnosticKind::StackSize;
+  case DK_DebugMetadataVersion:
+    return LLVMCairoDiagnosticKind::DebugMetadataVersion;
+  case DK_SampleProfile:
+    return LLVMCairoDiagnosticKind::SampleProfile;
+  case DK_OptimizationRemark:
+    return LLVMCairoDiagnosticKind::OptimizationRemark;
+  case DK_OptimizationRemarkMissed:
+    return LLVMCairoDiagnosticKind::OptimizationRemarkMissed;
+  case DK_OptimizationRemarkAnalysis:
+    return LLVMCairoDiagnosticKind::OptimizationRemarkAnalysis;
+  case DK_OptimizationRemarkAnalysisFPCommute:
+    return LLVMCairoDiagnosticKind::OptimizationRemarkAnalysisFPCommute;
+  case DK_OptimizationRemarkAnalysisAliasing:
+    return LLVMCairoDiagnosticKind::OptimizationRemarkAnalysisAliasing;
+  case DK_PGOProfile:
+    return LLVMCairoDiagnosticKind::PGOProfile;
+  default:
+    return (Kind >= DK_FirstRemark && Kind <= DK_LastRemark)
+               ? LLVMCairoDiagnosticKind::OptimizationRemarkOther
+               : LLVMCairoDiagnosticKind::Other;
+  }
+}
+
