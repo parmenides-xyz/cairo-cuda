@@ -1394,3 +1394,20 @@ LLVMCairoDICompositeTypeSetTypeArray(LLVMCairoDIBuilderRef Builder,
   Builder->replaceArrays(Tmp, DINodeArray(unwrap<MDTuple>(TyArray)));
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateDebugLocation(unsigned Line,
+                                     unsigned Column, LLVMMetadataRef Scope,
+                                     LLVMMetadataRef InlinedAt)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  MDNode *ScopeNode = unwrapDIPtr<MDNode>(Scope);
+  return wrap(DILocation::get(ScopeNode->getContext(), Line, Column, ScopeNode,
+                              unwrapDIPtr<MDNode>(InlinedAt)));
+#else
+  DebugLoc debug_loc = DebugLoc::get(Line, Column, unwrapDIPtr<MDNode>(Scope),
+                                     unwrapDIPtr<MDNode>(InlinedAt));
+
+  return wrap(debug_loc.getAsMDNode());
+#endif
+}
+
