@@ -1501,3 +1501,43 @@ extern "C" void LLVMCairoWriteTwineToString(LLVMTwineRef T, RustStringRef Str)
   unwrap(T)->print(OS);
 }
 
+extern "C" void LLVMCairoUnpackOptimizationDiagnostic(
+    LLVMDiagnosticInfoRef DI, RustStringRef PassNameOut,
+    LLVMValueRef *FunctionOut, unsigned *Line, unsigned *Column,
+    RustStringRef FilenameOut, RustStringRef MessageOut)
+{
+  // Undefined to call this not on an optimization diagnostic!
+  llvm::DiagnosticInfoOptimizationBase *Opt =
+      static_cast<llvm::DiagnosticInfoOptimizationBase *>(unwrap(DI));
+
+  RawRustStringOstream PassNameOS(PassNameOut);
+  PassNameOS << Opt->getPassName();
+  *FunctionOut = wrap(&Opt->getFunction());
+
+  RawRustStringOstream FilenameOS(FilenameOut);
+#if LLVM_VERSION_GE(5, 0)
+  DiagnosticLocation loc = Opt->getLocation();
+  if (loc.isValid())
+  {
+    *Line = loc.getLine();
+    *Column = loc.getColumn();
+#if LLVM_VERSION_MAJOR >= 19
+    FilenameOS << loc.getAbsolutePath();
+#else
+    FilenameOS << loc.getFilename();
+#endif
+  }
+#else
+  const DebugLoc &loc = Opt->getDebugLoc();
+  if (loc)
+  {
+    *Line = loc.getLine();
+    *Column = loc.getCol();
+    FilenameOS << cast<DIScope>(loc.getScope())->getFilename();
+  }
+#endif
+
+  RawRustStringOstream MessageOS(MessageOut);
+  MessageOS << Opt->getMsg();
+}
+
