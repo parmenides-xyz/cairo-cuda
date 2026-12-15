@@ -1095,3 +1095,22 @@ LLVMCairoDIBuilderCreateTypedef(LLVMCairoDIBuilderRef Builder,
 }
 
 
+extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreatePointerType(
+    LLVMCairoDIBuilderRef Builder, LLVMMetadataRef PointeeTy,
+    uint64_t SizeInBits, uint32_t AlignInBits, const char *Name)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  return wrap(Builder->createPointerType(unwrapDI<DIType>(PointeeTy),
+                                         SizeInBits, AlignInBits,
+                                         std::nullopt,
+                                         StringRef(Name ? Name : "")));
+#else
+  return wrap(Builder->createPointerType(unwrapDI<DIType>(PointeeTy),
+                                         SizeInBits, AlignInBits,
+#if LLVM_VERSION_GE(5, 0)
+                                         /* DWARFAddressSpace */ None,
+#endif
+                                         Name));
+#endif
+}
+
