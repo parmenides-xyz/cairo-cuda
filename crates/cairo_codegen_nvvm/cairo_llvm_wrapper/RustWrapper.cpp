@@ -615,3 +615,19 @@ LLVMCairoBuildAtomicLoad(LLVMBuilderRef B, LLVMValueRef Source, const char *Name
 #endif
 }
 
+extern "C" LLVMValueRef LLVMCairoBuildAtomicStore(LLVMBuilderRef B,
+                                                 LLVMValueRef V,
+                                                 LLVMValueRef Target,
+                                                 LLVMAtomicOrdering Order)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  StoreInst *SI = unwrap(B)->CreateStore(unwrap(V), unwrap(Target));
+  SI->setAtomic(fromRust(Order));
+  return wrap(SI);
+#else
+  StoreInst *SI = new StoreInst(unwrap(V), unwrap(Target));
+  SI->setAtomic(fromRust(Order));
+  return wrap(unwrap(B)->Insert(SI));
+#endif
+}
+
