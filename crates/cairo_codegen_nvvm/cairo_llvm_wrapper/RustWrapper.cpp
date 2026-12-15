@@ -1736,3 +1736,18 @@ extern "C" LLVMValueRef LLVMCairoBuildCatchRet(LLVMBuilderRef B,
                                         unwrap(BB)));
 }
 
+extern "C" LLVMValueRef LLVMCairoBuildCatchSwitch(LLVMBuilderRef B,
+                                                 LLVMValueRef ParentPad,
+                                                 LLVMBasicBlockRef BB,
+                                                 unsigned NumHandlers,
+                                                 const char *Name)
+{
+  if (ParentPad == nullptr)
+  {
+    Type *Ty = Type::getTokenTy(unwrap(B)->getContext());
+    ParentPad = wrap(Constant::getNullValue(Ty));
+  }
+  return wrap(unwrap(B)->CreateCatchSwitch(unwrap(ParentPad), unwrap(BB),
+                                           NumHandlers, Name));
+}
+
