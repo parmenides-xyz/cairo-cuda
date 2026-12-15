@@ -1076,3 +1076,10 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateFunction(
   return wrap(Sub);
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateBasicType(LLVMCairoDIBuilderRef Builder, const char *Name, size_t NameLen,
+                                 uint64_t SizeInBits, unsigned Encoding)
+{
+  return wrap(Builder->createBasicType(StringRef(Name, NameLen), SizeInBits, Encoding));
+}
+
