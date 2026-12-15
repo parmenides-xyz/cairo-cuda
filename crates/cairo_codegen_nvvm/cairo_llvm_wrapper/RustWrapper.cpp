@@ -980,3 +980,13 @@ extern "C" void LLVMCairoAddModuleFlag(LLVMModuleRef M, const char *Name,
   unwrap(M)->addModuleFlag(Module::Warning, Name, Value);
 }
 
+extern "C" LLVMValueRef LLVMCairoMetadataAsValue(LLVMContextRef C, LLVMMetadataRef MD)
+{
+  return wrap(MetadataAsValue::get(*unwrap(C), unwrap(MD)));
+}
+
+extern "C" LLVMCairoDIBuilderRef LLVMCairoDIBuilderCreate(LLVMModuleRef M)
+{
+  return new DIBuilder(*unwrap(M));
+}
+
