@@ -965,3 +965,12 @@ static Optional<DIFile::ChecksumKind> fromRust(LLVMCairoChecksumKind Kind) {
   }
 }
 
+extern "C" uint32_t LLVMCairoDebugMetadataVersion()
+{
+  return DEBUG_METADATA_VERSION;
+}
+
+extern "C" uint32_t LLVMCairoVersionMinor() { return LLVM_VERSION_MINOR; }
+
+extern "C" uint32_t LLVMCairoVersionMajor() { return LLVM_VERSION_MAJOR; }
+
