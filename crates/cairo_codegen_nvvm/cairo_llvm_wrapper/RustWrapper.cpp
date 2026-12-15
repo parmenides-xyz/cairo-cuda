@@ -1960,3 +1960,67 @@ extern "C" void LLVMCairoSetLinkage(LLVMValueRef V,
 
 // Returns true if both high and low were successfully set. Fails in case constant wasn’t any of
 // the common sizes (1, 8, 16, 32, 64, 128 bits)
+extern "C" bool LLVMCairoConstInt128Get(LLVMValueRef CV, bool sext, uint64_t *high, uint64_t *low)
+{
+  auto C = unwrap<llvm::ConstantInt>(CV);
+  if (C->getBitWidth() > 128)
+  {
+    return false;
+  }
+  APInt AP;
+  if (sext)
+  {
+#if LLVM_VERSION_MAJOR >= 19
+    AP = C->getValue().sext(128);
+#else
+    AP = C->getValue().sextOrSelf(128);
+#endif
+  }
+  else
+  {
+#if LLVM_VERSION_MAJOR >= 19
+    AP = C->getValue().zext(128);
+#else
+    AP = C->getValue().zextOrSelf(128);
+#endif
+  }
+  *low = AP.getLoBits(64).getZExtValue();
+  *high = AP.getHiBits(64).getZExtValue();
+  return true;
+}
+
+enum class LLVMCairoVisibility
+{
+  Default = 0,
+  Hidden = 1,
+  Protected = 2,
+};
+
+static LLVMCairoVisibility toRust(LLVMVisibility Vis)
+{
+  switch (Vis)
+  {
+  case LLVMDefaultVisibility:
+    return LLVMCairoVisibility::Default;
+  case LLVMHiddenVisibility:
+    return LLVMCairoVisibility::Hidden;
+  case LLVMProtectedVisibility:
+    return LLVMCairoVisibility::Protected;
+  }
+  report_fatal_error("Invalid LLVMCairoVisibility value!");
+}
+
+static LLVMVisibility fromRust(LLVMCairoVisibility Vis)
+{
+  switch (Vis)
+  {
+  case LLVMCairoVisibility::Default:
+    return LLVMDefaultVisibility;
+  case LLVMCairoVisibility::Hidden:
+    return LLVMHiddenVisibility;
+  case LLVMCairoVisibility::Protected:
+    return LLVMProtectedVisibility;
+  }
+  report_fatal_error("Invalid LLVMCairoVisibility value!");
+}
+
