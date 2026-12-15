@@ -2068,3 +2068,9 @@ LLVMCairoModuleBufferCreate(LLVMModuleRef M)
   return Ret.release();
 }
 
+extern "C" void
+LLVMCairoModuleBufferFree(LLVMCairoModuleBuffer *Buffer)
+{
+  delete Buffer;
+}
+
