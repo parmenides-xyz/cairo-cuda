@@ -1335,3 +1335,15 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateEnumerationType(
       unwrapDI<DIType>(ClassTy)));
 }
 
+extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateUnionType(
+    LLVMCairoDIBuilderRef Builder, LLVMMetadataRef Scope, const char *Name, size_t NameLen,
+    LLVMMetadataRef File, unsigned LineNumber, uint64_t SizeInBits,
+    uint32_t AlignInBits, LLVMCairoDIFlags Flags, LLVMMetadataRef Elements,
+    unsigned RunTimeLang, const char *UniqueId, size_t UniqueIdLen)
+{
+  return wrap(Builder->createUnionType(
+      unwrapDI<DIDescriptor>(Scope), StringRef(Name, NameLen), unwrapDI<DIFile>(File), LineNumber,
+      SizeInBits, AlignInBits, fromRust(Flags),
+      DINodeArray(unwrapDI<MDTuple>(Elements)), RunTimeLang, StringRef(UniqueId, UniqueIdLen)));
+}
+
