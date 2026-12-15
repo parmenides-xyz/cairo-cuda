@@ -1865,3 +1865,85 @@ extern "C" void LLVMCairoSetComdat(LLVMModuleRef M, LLVMValueRef V,
   }
 }
 
+extern "C" void LLVMCairoUnsetComdat(LLVMValueRef V)
+{
+  GlobalObject *GV = unwrap<GlobalObject>(V);
+  GV->setComdat(nullptr);
+}
+
+enum class LLVMCairoLinkage
+{
+  ExternalLinkage = 0,
+  AvailableExternallyLinkage = 1,
+  LinkOnceAnyLinkage = 2,
+  LinkOnceODRLinkage = 3,
+  WeakAnyLinkage = 4,
+  WeakODRLinkage = 5,
+  AppendingLinkage = 6,
+  InternalLinkage = 7,
+  PrivateLinkage = 8,
+  ExternalWeakLinkage = 9,
+  CommonLinkage = 10,
+};
+
+static LLVMCairoLinkage toRust(LLVMLinkage Linkage)
+{
+  switch (Linkage)
+  {
+  case LLVMExternalLinkage:
+    return LLVMCairoLinkage::ExternalLinkage;
+  case LLVMAvailableExternallyLinkage:
+    return LLVMCairoLinkage::AvailableExternallyLinkage;
+  case LLVMLinkOnceAnyLinkage:
+    return LLVMCairoLinkage::LinkOnceAnyLinkage;
+  case LLVMLinkOnceODRLinkage:
+    return LLVMCairoLinkage::LinkOnceODRLinkage;
+  case LLVMWeakAnyLinkage:
+    return LLVMCairoLinkage::WeakAnyLinkage;
+  case LLVMWeakODRLinkage:
+    return LLVMCairoLinkage::WeakODRLinkage;
+  case LLVMAppendingLinkage:
+    return LLVMCairoLinkage::AppendingLinkage;
+  case LLVMInternalLinkage:
+    return LLVMCairoLinkage::InternalLinkage;
+  case LLVMPrivateLinkage:
+    return LLVMCairoLinkage::PrivateLinkage;
+  case LLVMExternalWeakLinkage:
+    return LLVMCairoLinkage::ExternalWeakLinkage;
+  case LLVMCommonLinkage:
+    return LLVMCairoLinkage::CommonLinkage;
+  default:
+    report_fatal_error("Invalid LLVMCairoLinkage value!");
+  }
+}
+
+static LLVMLinkage fromRust(LLVMCairoLinkage Linkage)
+{
+  switch (Linkage)
+  {
+  case LLVMCairoLinkage::ExternalLinkage:
+    return LLVMExternalLinkage;
+  case LLVMCairoLinkage::AvailableExternallyLinkage:
+    return LLVMAvailableExternallyLinkage;
+  case LLVMCairoLinkage::LinkOnceAnyLinkage:
+    return LLVMLinkOnceAnyLinkage;
+  case LLVMCairoLinkage::LinkOnceODRLinkage:
+    return LLVMLinkOnceODRLinkage;
+  case LLVMCairoLinkage::WeakAnyLinkage:
+    return LLVMWeakAnyLinkage;
+  case LLVMCairoLinkage::WeakODRLinkage:
+    return LLVMWeakODRLinkage;
+  case LLVMCairoLinkage::AppendingLinkage:
+    return LLVMAppendingLinkage;
+  case LLVMCairoLinkage::InternalLinkage:
+    return LLVMInternalLinkage;
+  case LLVMCairoLinkage::PrivateLinkage:
+    return LLVMPrivateLinkage;
+  case LLVMCairoLinkage::ExternalWeakLinkage:
+    return LLVMExternalWeakLinkage;
+  case LLVMCairoLinkage::CommonLinkage:
+    return LLVMCommonLinkage;
+  }
+  report_fatal_error("Invalid LLVMCairoLinkage value!");
+}
+
