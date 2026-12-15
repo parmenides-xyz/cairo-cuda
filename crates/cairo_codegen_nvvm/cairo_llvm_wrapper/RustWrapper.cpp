@@ -1031,3 +1031,11 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateFile(
                                   oSource));
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateSubroutineType(LLVMCairoDIBuilderRef Builder,
+                                      LLVMMetadataRef ParameterTypes)
+{
+  return wrap(Builder->createSubroutineType(
+      DITypeRefArray(unwrap<MDTuple>(ParameterTypes))));
+}
+
