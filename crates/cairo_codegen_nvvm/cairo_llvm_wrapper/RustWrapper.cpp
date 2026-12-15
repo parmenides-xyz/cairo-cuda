@@ -2135,3 +2135,8 @@ LLVMCairoBuildVectorReduceMin(LLVMBuilderRef B, LLVMValueRef Src, bool IsSigned)
 {
   return wrap(unwrap(B)->CreateIntMinReduce(unwrap(Src), IsSigned));
 }
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceMax(LLVMBuilderRef B, LLVMValueRef Src, bool IsSigned)
+{
+  return wrap(unwrap(B)->CreateIntMaxReduce(unwrap(Src), IsSigned));
+}
