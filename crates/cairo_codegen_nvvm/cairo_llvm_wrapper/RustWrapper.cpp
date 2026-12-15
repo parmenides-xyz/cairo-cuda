@@ -1316,3 +1316,11 @@ extern "C" LLVMValueRef LLVMCairoDIBuilderInsertDeclareAtEnd(
 #endif
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateEnumerator(LLVMCairoDIBuilderRef Builder,
+                                  const char *Name, size_t NameLen, int64_t Val,
+                                  bool IsUnsigned)
+{
+  return wrap(Builder->createEnumerator(StringRef(Name, NameLen), Val, IsUnsigned));
+}
+
