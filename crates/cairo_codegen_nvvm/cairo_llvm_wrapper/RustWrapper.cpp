@@ -1823,3 +1823,27 @@ extern "C" LLVMValueRef LLVMCairoBuildCall2(LLVMBuilderRef B, LLVMTypeRef FnTy,
 #endif
 }
 
+extern "C" LLVMValueRef
+LLVMCairoBuildInvoke(LLVMBuilderRef B, LLVMValueRef Fn, LLVMValueRef *Args,
+                    unsigned NumArgs, LLVMBasicBlockRef Then,
+                    LLVMBasicBlockRef Catch, OperandBundleDef *Bundle,
+                    const char *Name)
+{
+  unsigned Len = Bundle ? 1 : 0;
+#if LLVM_VERSION_MAJOR >= 19
+  Value *Callee = unwrap(Fn);
+  FunctionType *FnTy = LLVMCairoGetFunctionTypeForCallee(Callee);
+  ArrayRef<OperandBundleDef> Bundles =
+      Bundle ? ArrayRef<OperandBundleDef>(Bundle, Len)
+             : ArrayRef<OperandBundleDef>();
+  return wrap(unwrap(B)->CreateInvoke(FnTy, Callee, unwrap(Then), unwrap(Catch),
+                                      ArrayRef<Value *>(unwrap(Args), NumArgs),
+                                      Bundles, Name));
+#else
+  ArrayRef<OperandBundleDef> Bundles = makeArrayRef(Bundle, Len);
+  return wrap(unwrap(B)->CreateInvoke(unwrap(Fn), unwrap(Then), unwrap(Catch),
+                                      makeArrayRef(unwrap(Args), NumArgs),
+                                      Bundles, Name));
+#endif
+}
+
