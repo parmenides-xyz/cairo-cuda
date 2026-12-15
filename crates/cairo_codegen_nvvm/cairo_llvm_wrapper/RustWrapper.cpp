@@ -2140,3 +2140,13 @@ LLVMCairoBuildVectorReduceMax(LLVMBuilderRef B, LLVMValueRef Src, bool IsSigned)
 {
   return wrap(unwrap(B)->CreateIntMaxReduce(unwrap(Src), IsSigned));
 }
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceFMin(LLVMBuilderRef B, LLVMValueRef Src, bool NoNaN)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  (void)NoNaN;
+  return wrap(unwrap(B)->CreateFPMinReduce(unwrap(Src)));
+#else
+  return wrap(unwrap(B)->CreateFPMinReduce(unwrap(Src), NoNaN));
+#endif
+}
