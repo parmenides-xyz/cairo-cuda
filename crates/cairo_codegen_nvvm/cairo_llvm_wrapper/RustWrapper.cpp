@@ -2095,3 +2095,13 @@ LLVMCairoModuleCost(LLVMModuleRef M)
 
 // Vector reductions:
 #if LLVM_VERSION_GE(5, 0)
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceFAdd(LLVMBuilderRef B, LLVMValueRef Acc, LLVMValueRef Src)
+{
+  return wrap(unwrap(B)->CreateFAddReduce(unwrap(Acc), unwrap(Src)));
+}
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceFMul(LLVMBuilderRef B, LLVMValueRef Acc, LLVMValueRef Src)
+{
+  return wrap(unwrap(B)->CreateFMulReduce(unwrap(Acc), unwrap(Src)));
+}
