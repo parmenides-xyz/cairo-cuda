@@ -2047,3 +2047,24 @@ struct LLVMCairoModuleBuffer
   std::string data;
 };
 
+extern "C" LLVMCairoModuleBuffer *
+LLVMCairoModuleBufferCreate(LLVMModuleRef M)
+{
+  // Longhand form avoids std::make_unique (C++14) so this compiles under
+  // LLVM 7's `-std=c++11` llvm-config cxxflags as well as LLVM 21's C++17.
+  auto Ret = std::unique_ptr<LLVMCairoModuleBuffer>(new LLVMCairoModuleBuffer());
+  {
+    raw_string_ostream OS(Ret->data);
+#if LLVM_VERSION_MAJOR >= 19
+    WriteBitcodeToFile(*unwrap(M), OS);
+#else
+    {
+      legacy::PassManager PM;
+      PM.add(createBitcodeWriterPass(OS));
+      PM.run(*unwrap(M));
+    }
+#endif
+  }
+  return Ret.release();
+}
+
