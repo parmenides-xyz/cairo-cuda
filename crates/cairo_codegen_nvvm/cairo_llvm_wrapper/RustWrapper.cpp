@@ -1272,3 +1272,10 @@ LLVMCairoDIBuilderCreateVectorType(LLVMCairoDIBuilderRef Builder, uint64_t Size,
                                 DINodeArray(unwrapDI<MDTuple>(Subscripts))));
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderGetOrCreateSubrange(LLVMCairoDIBuilderRef Builder, int64_t Lo,
+                                     int64_t Count)
+{
+  return wrap(Builder->getOrCreateSubrange(Lo, Count));
+}
+
