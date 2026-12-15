@@ -1784,3 +1784,24 @@ extern "C" void LLVMCairoFreeOperandBundleDef(OperandBundleDef *Bundle)
   delete Bundle;
 }
 
+extern "C" LLVMValueRef LLVMCairoBuildCall(LLVMBuilderRef B, LLVMValueRef Fn,
+                                          LLVMValueRef *Args, unsigned NumArgs,
+                                          OperandBundleDef *Bundle,
+                                          const char *Name)
+{
+  unsigned Len = Bundle ? 1 : 0;
+#if LLVM_VERSION_MAJOR >= 19
+  Value *Callee = unwrap(Fn);
+  FunctionType *FnTy = LLVMCairoGetFunctionTypeForCallee(Callee);
+  ArrayRef<OperandBundleDef> Bundles =
+      Bundle ? ArrayRef<OperandBundleDef>(Bundle, Len)
+             : ArrayRef<OperandBundleDef>();
+  return wrap(unwrap(B)->CreateCall(
+      FnTy, Callee, ArrayRef<Value *>(unwrap(Args), NumArgs), Bundles, Name));
+#else
+  ArrayRef<OperandBundleDef> Bundles = makeArrayRef(Bundle, Len);
+  return wrap(unwrap(B)->CreateCall(
+      unwrap(Fn), makeArrayRef(unwrap(Args), NumArgs), Bundles, Name));
+#endif
+}
+
