@@ -1487,3 +1487,11 @@ extern "C" size_t LLVMCairoGetSectionName(LLVMSectionIteratorRef SI,
 }
 
 // LLVMArrayType function does not support 64-bit ElementCount
+extern "C" LLVMTypeRef LLVMCairoArrayType(LLVMTypeRef ElementTy,
+                                         uint64_t ElementCount)
+{
+  return wrap(ArrayType::get(unwrap(ElementTy), ElementCount));
+}
+
+DEFINE_SIMPLE_CONVERSION_FUNCTIONS(Twine, LLVMTwineRef)
+
