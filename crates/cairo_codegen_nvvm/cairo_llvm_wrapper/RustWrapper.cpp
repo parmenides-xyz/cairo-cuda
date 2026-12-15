@@ -1463,3 +1463,27 @@ inline section_iterator *unwrap(LLVMSectionIteratorRef SI)
   return reinterpret_cast<section_iterator *>(SI);
 }
 
+extern "C" size_t LLVMCairoGetSectionName(LLVMSectionIteratorRef SI,
+                                         const char **Ptr)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  Expected<StringRef> NameOrErr = (*unwrap(SI))->getName();
+  if (!NameOrErr)
+  {
+    std::string Err = toString(NameOrErr.takeError());
+    report_fatal_error(Err.c_str());
+  }
+  StringRef Ret = *NameOrErr;
+#else
+  StringRef Ret;
+  if (std::error_code EC = (*unwrap(SI))->getName(Ret))
+  {
+    std::string Err = EC.message();
+    report_fatal_error(Err.c_str());
+  }
+#endif
+  *Ptr = Ret.data();
+  return Ret.size();
+}
+
+// LLVMArrayType function does not support 64-bit ElementCount
