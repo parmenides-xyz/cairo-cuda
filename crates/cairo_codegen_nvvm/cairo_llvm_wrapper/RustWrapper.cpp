@@ -2125,3 +2125,13 @@ LLVMCairoBuildVectorReduceOr(LLVMBuilderRef B, LLVMValueRef Src)
 {
   return wrap(unwrap(B)->CreateOrReduce(unwrap(Src)));
 }
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceXor(LLVMBuilderRef B, LLVMValueRef Src)
+{
+  return wrap(unwrap(B)->CreateXorReduce(unwrap(Src)));
+}
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceMin(LLVMBuilderRef B, LLVMValueRef Src, bool IsSigned)
+{
+  return wrap(unwrap(B)->CreateIntMinReduce(unwrap(Src), IsSigned));
+}
