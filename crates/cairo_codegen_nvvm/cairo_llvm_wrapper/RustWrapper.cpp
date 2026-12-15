@@ -2086,3 +2086,12 @@ LLVMCairoModuleBufferLen(const LLVMCairoModuleBuffer *Buffer)
   return Buffer->data.length();
 }
 
+extern "C" uint64_t
+LLVMCairoModuleCost(LLVMModuleRef M)
+{
+  auto f = unwrap(M)->functions();
+  return std::distance(std::begin(f), std::end(f));
+}
+
+// Vector reductions:
+#if LLVM_VERSION_GE(5, 0)
