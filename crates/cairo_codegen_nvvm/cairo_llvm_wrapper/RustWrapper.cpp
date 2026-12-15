@@ -1429,3 +1429,37 @@ extern "C" void LLVMCairoWriteTypeToString(LLVMTypeRef Ty, RustStringRef Str)
   unwrap<llvm::Type>(Ty)->print(OS);
 }
 
+extern "C" void LLVMCairoWriteValueToString(LLVMValueRef V,
+                                           RustStringRef Str)
+{
+  RawRustStringOstream OS(Str);
+  if (!V)
+  {
+    OS << "(null)";
+  }
+  else
+  {
+    OS << "(";
+    unwrap<llvm::Value>(V)->getType()->print(OS);
+    OS << ":";
+    unwrap<llvm::Value>(V)->print(OS);
+    OS << ")";
+  }
+}
+
+// Note that the two following functions look quite similar to the
+// LLVMGetSectionName function. Sadly, it appears that this function only
+// returns a char* pointer, which isn't guaranteed to be null-terminated. The
+// function provided by LLVM doesn't return the length, so we've created our own
+// function which returns the length as well as the data pointer.
+//
+// For an example of this not returning a null terminated string, see
+// lib/Object/COFFObjectFile.cpp in the getSectionName function. One of the
+// branches explicitly creates a StringRef without a null terminator, and then
+// that's returned.
+
+inline section_iterator *unwrap(LLVMSectionIteratorRef SI)
+{
+  return reinterpret_cast<section_iterator *>(SI);
+}
+
