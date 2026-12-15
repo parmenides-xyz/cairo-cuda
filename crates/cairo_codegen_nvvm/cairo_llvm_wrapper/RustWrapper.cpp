@@ -1947,3 +1947,8 @@ static LLVMLinkage fromRust(LLVMCairoLinkage Linkage)
   report_fatal_error("Invalid LLVMCairoLinkage value!");
 }
 
+extern "C" LLVMCairoLinkage LLVMCairoGetLinkage(LLVMValueRef V)
+{
+  return toRust(LLVMGetLinkage(V));
+}
+
