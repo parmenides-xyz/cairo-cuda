@@ -1374,3 +1374,14 @@ LLVMCairoDIBuilderCreateNameSpace(LLVMCairoDIBuilderRef Builder,
       ));
 }
 
+extern "C" void
+LLVMCairoDICompositeTypeReplaceArrays(LLVMCairoDIBuilderRef Builder,
+                                     LLVMMetadataRef CompositeTy,
+                                     LLVMMetadataRef Elements,
+                                     LLVMMetadataRef Params)
+{
+  DICompositeType *Tmp = unwrapDI<DICompositeType>(CompositeTy);
+  Builder->replaceArrays(Tmp, DINodeArray(unwrap<MDTuple>(Elements)),
+                         DINodeArray(unwrap<MDTuple>(Params)));
+}
+
