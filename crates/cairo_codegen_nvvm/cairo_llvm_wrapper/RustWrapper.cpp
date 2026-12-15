@@ -1361,3 +1361,16 @@ extern "C" LLVMMetadataRef LLVMCairoDIBuilderCreateTemplateTypeParameter(
 #endif
 }
 
+extern "C" LLVMMetadataRef
+LLVMCairoDIBuilderCreateNameSpace(LLVMCairoDIBuilderRef Builder,
+                                 LLVMMetadataRef Scope, const char *Name, size_t NameLen)
+{
+  return wrap(Builder->createNameSpace(
+      unwrapDI<DIDescriptor>(Scope), StringRef(Name, NameLen)
+#if LLVM_VERSION_GE(4, 0)
+      ,
+      false // ExportSymbols (only relevant for C++ anonymous namespaces)
+#endif
+      ));
+}
+
