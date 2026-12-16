@@ -690,3 +690,50 @@ extern "C" void LLVMCairoRunFunctionPassManager(LLVMPassManagerRef PMR,
   P->doFinalization();
 }
 
+extern "C" void LLVMCairoSetLLVMOptions(int Argc, char **Argv)
+{
+  // Initializing the command-line options more than once is not allowed. So,
+  // check if they've already been initialized.  (This could happen if we're
+  // being called from rustpkg, for example). If the arguments change, then
+  // that's just kinda unfortunate.
+  static bool Initialized = false;
+  if (Initialized)
+    return;
+  Initialized = true;
+  cl::ParseCommandLineOptions(Argc, Argv);
+}
+
+enum class LLVMCairoFileType
+{
+  Other,
+  AssemblyFile,
+  ObjectFile,
+};
+
+#if LLVM_VERSION_MAJOR >= 19
+static CodeGenFileType fromRust(LLVMCairoFileType Type)
+#else
+static TargetMachine::CodeGenFileType fromRust(LLVMCairoFileType Type)
+#endif
+{
+  switch (Type)
+  {
+  case LLVMCairoFileType::AssemblyFile:
+    return
+#if LLVM_VERSION_MAJOR >= 19
+        CodeGenFileType::AssemblyFile;
+#else
+        TargetMachine::CGFT_AssemblyFile;
+#endif
+  case LLVMCairoFileType::ObjectFile:
+    return
+#if LLVM_VERSION_MAJOR >= 19
+        CodeGenFileType::ObjectFile;
+#else
+        TargetMachine::CGFT_ObjectFile;
+#endif
+  default:
+    report_fatal_error("Bad FileType.");
+  }
+}
+
