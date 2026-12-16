@@ -504,3 +504,72 @@ extern "C" void LLVMCairoPrintTargetFeatures(LLVMTargetMachineRef)
 }
 #endif
 
+extern "C" LLVMTargetMachineRef LLVMCairoCreateTargetMachine(
+    const char *TripleStr, size_t TripleStrLen,
+    const char *CPU, size_t CPULen,
+    const char *Feature, size_t FeatureLen,
+    LLVMCairoCodeModel RustCM, LLVMCairoRelocMode RustReloc,
+    LLVMCairoCodeGenOptLevel RustOptLevel, bool UseSoftFloat,
+    bool PositionIndependentExecutable, bool FunctionSections,
+    bool DataSections,
+    bool TrapUnreachable,
+    bool Singlethread)
+{
+
+  auto OptLevel = fromRust(RustOptLevel);
+  auto RM = fromRust(RustReloc);
+
+  std::string Error;
+  Triple Trip(Triple::normalize(StringRef(TripleStr, TripleStrLen)));
+  const llvm::Target *TheTarget =
+      TargetRegistry::lookupTarget(Trip.getTriple(), Error);
+  if (TheTarget == nullptr)
+  {
+    LLVMCairoSetLastError(Error.c_str());
+    return nullptr;
+  }
+
+  StringRef RealCPU{CPU, CPULen};
+  if (RealCPU == "native")
+  {
+    RealCPU = sys::getHostCPUName();
+  }
+
+  TargetOptions Options;
+
+  Options.FloatABIType = FloatABI::Default;
+  if (UseSoftFloat)
+  {
+    Options.FloatABIType = FloatABI::Soft;
+  }
+  Options.DataSections = DataSections;
+  Options.FunctionSections = FunctionSections;
+
+  if (TrapUnreachable)
+  {
+    // Tell LLVM to codegen `unreachable` into an explicit trap instruction.
+    // This limits the extent of possible undefined behavior in some cases, as
+    // it prevents control flow from "falling through" into whatever code
+    // happens to be laid out next in memory.
+    Options.TrapUnreachable = true;
+  }
+
+  if (Singlethread)
+  {
+    Options.ThreadModel = ThreadModel::Single;
+  }
+
+#if LLVM_VERSION_MAJOR >= 19
+  std::optional<CodeModel::Model> CM;
+#elif LLVM_VERSION_GE(6, 0)
+  Optional<CodeModel::Model> CM;
+#else
+  CodeModel::Model CM = CodeModel::Model::Default;
+#endif
+  if (RustCM != LLVMCairoCodeModel::None)
+    CM = fromRust(RustCM);
+  TargetMachine *TM = TheTarget->createTargetMachine(
+      Trip.getTriple(), RealCPU, StringRef(Feature, FeatureLen), Options, RM, CM, OptLevel);
+  return wrap(TM);
+}
+
