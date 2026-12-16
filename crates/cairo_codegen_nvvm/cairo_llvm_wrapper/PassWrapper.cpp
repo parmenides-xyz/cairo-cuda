@@ -1788,3 +1788,12 @@ LLVMCairoThinLTOBufferLen(const LLVMCairoThinLTOBuffer *Buffer)
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" LLVMModuleRef
+LLVMCairoParseBitcodeForThinLTO(LLVMContextRef Context,
+                               const char *data,
+                               size_t len,
+                               const char *identifier)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
