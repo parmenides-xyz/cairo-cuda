@@ -1182,3 +1182,12 @@ LLVMCairoPrepareThinLTORename(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
   return false;
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTOResolveWeak(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  (void)Data;
+  (void)M;
+  LLVMCairoSetLastError("ThinLTO weak resolution is not implemented for LLVM 21 yet");
+  return false;
+}
+
