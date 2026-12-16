@@ -93,3 +93,8 @@ impl AttributePlace {
 }
 
 impl Attribute {
+    pub fn apply_llfn(&self, idx: AttributePlace, llfn: &Value) {
+        unsafe { LLVMCairoAddFunctionAttribute(llfn, idx.as_uint(), *self) }
+    }
+
+    #[cfg(feature = "llvm19")]
