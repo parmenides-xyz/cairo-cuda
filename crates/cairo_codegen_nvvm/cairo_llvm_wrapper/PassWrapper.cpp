@@ -1167,3 +1167,9 @@ LLVMCairoCreateThinLTOData(LLVMCairoThinLTOModule *modules,
   return nullptr;
 }
 
+extern "C" void
+LLVMCairoFreeThinLTOData(LLVMCairoThinLTOData *Data)
+{
+  delete Data;
+}
+
