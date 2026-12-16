@@ -1805,3 +1805,9 @@ LLVMCairoThinLTOGetDICompileUnit(LLVMModuleRef Mod,
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" void
+LLVMCairoThinLTOPatchDICompileUnit(LLVMModuleRef Mod)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
