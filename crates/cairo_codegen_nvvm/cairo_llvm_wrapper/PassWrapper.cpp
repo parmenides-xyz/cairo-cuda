@@ -590,3 +590,48 @@ extern "C" void LLVMCairoAddAnalysisPasses(LLVMTargetMachineRef TM,
       createTargetTransformInfoWrapperPass(unwrap(TM)->getTargetIRAnalysis()));
 }
 
+extern "C" void LLVMCairoConfigurePassManagerBuilder(
+    LLVMPassManagerBuilderRef PMBR, LLVMCairoCodeGenOptLevel OptLevel,
+    bool MergeFunctions, bool SLPVectorize, bool LoopVectorize, bool PrepareForThinLTO,
+    const char *PGOGenPath, const char *PGOUsePath)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  auto *Builder = unwrap(PMBR);
+  Builder->MergeFunctions = MergeFunctions;
+  Builder->SLPVectorize = SLPVectorize;
+  Builder->OptLevel = static_cast<unsigned>(OptLevel);
+  Builder->LoopVectorize = LoopVectorize;
+  Builder->PrepareForThinLTO = PrepareForThinLTO;
+  (void)PGOGenPath;
+  (void)PGOUsePath;
+#else
+#if LLVM_RUSTLLVM
+  unwrap(PMBR)->MergeFunctions = MergeFunctions;
+#endif
+  unwrap(PMBR)->SLPVectorize = SLPVectorize;
+  unwrap(PMBR)->OptLevel = fromRust(OptLevel);
+  unwrap(PMBR)->LoopVectorize = LoopVectorize;
+#if LLVM_VERSION_GE(4, 0)
+  unwrap(PMBR)->PrepareForThinLTO = PrepareForThinLTO;
+#endif
+
+#ifdef PGO_AVAILABLE
+  if (PGOGenPath)
+  {
+    assert(!PGOUsePath);
+    unwrap(PMBR)->EnablePGOInstrGen = true;
+    unwrap(PMBR)->PGOInstrGen = PGOGenPath;
+  }
+  if (PGOUsePath)
+  {
+    assert(!PGOGenPath);
+    unwrap(PMBR)->PGOInstrUse = PGOUsePath;
+  }
+#else
+  assert(!PGOGenPath && !PGOUsePath && "Should've caught earlier");
+#endif
+#endif
+}
+
+// Unfortunately, the LLVM C API doesn't provide a way to set the `LibraryInfo`
+// field of a PassManagerBuilder, we expose our own method of doing so.
