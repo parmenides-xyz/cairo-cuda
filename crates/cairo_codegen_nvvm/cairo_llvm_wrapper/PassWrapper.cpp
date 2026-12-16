@@ -1475,3 +1475,17 @@ LLVMCairoCreateThinLTOData(LLVMCairoThinLTOModule *modules,
   return Ret.release();
 }
 
+extern "C" void
+LLVMCairoFreeThinLTOData(LLVMCairoThinLTOData *Data)
+{
+  delete Data;
+}
+
+// Below are the various passes that happen *per module* when doing ThinLTO.
+//
+// In other words, these are the functions that are all run concurrently
+// with one another, one per module. The passes here correspond to the analysis
+// passes in `lib/LTO/ThinLTOCodeGenerator.cpp`, currently found in the
+// `ProcessThinLTOModule` function. Here they're split up into separate steps
+// so rustc can save off the intermediate bytecode between each step.
+
