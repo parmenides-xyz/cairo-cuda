@@ -1173,3 +1173,12 @@ LLVMCairoFreeThinLTOData(LLVMCairoThinLTOData *Data)
   delete Data;
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTORename(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  (void)Data;
+  (void)M;
+  LLVMCairoSetLastError("ThinLTO rename is not implemented for LLVM 21 yet");
+  return false;
+}
+
