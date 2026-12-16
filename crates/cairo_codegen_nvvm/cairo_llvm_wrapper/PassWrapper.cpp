@@ -1489,3 +1489,15 @@ LLVMCairoFreeThinLTOData(LLVMCairoThinLTOData *Data)
 // `ProcessThinLTOModule` function. Here they're split up into separate steps
 // so rustc can save off the intermediate bytecode between each step.
 
+extern "C" bool
+LLVMCairoPrepareThinLTORename(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  Module &Mod = *unwrap(M);
+  if (renameModuleForThinLTO(Mod, Data->Index))
+  {
+    LLVMCairoSetLastError("renameModuleForThinLTO failed");
+    return false;
+  }
+  return true;
+}
+
