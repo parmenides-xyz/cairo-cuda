@@ -1062,3 +1062,11 @@ extern "C" void LLVMCairoMarkAllFunctionsNounwind(LLVMModuleRef M)
   }
 }
 
+extern "C" void
+LLVMCairoSetDataLayoutFromTargetMachine(LLVMModuleRef Module,
+                                       LLVMTargetMachineRef TMR)
+{
+  TargetMachine *Target = unwrap(TMR);
+  unwrap(Module)->setDataLayout(Target->createDataLayout());
+}
+
