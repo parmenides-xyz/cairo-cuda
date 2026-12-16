@@ -2213,3 +2213,11 @@ LLVMCairoBuildVectorReduceFMin(LLVMBuilderRef, LLVMValueRef, bool)
 {
   return nullptr;
 }
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceFMax(LLVMBuilderRef, LLVMValueRef, bool)
+{
+  return nullptr;
+}
+#endif
+
+#if LLVM_VERSION_LT(4, 0)
