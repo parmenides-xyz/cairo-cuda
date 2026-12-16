@@ -1721,3 +1721,12 @@ struct LLVMCairoThinLTOModule
 {
 };
 
+extern "C" LLVMCairoThinLTOData *
+LLVMCairoCreateThinLTOData(LLVMCairoThinLTOModule *modules,
+                          int num_modules,
+                          const char **preserved_symbols,
+                          int num_symbols)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
