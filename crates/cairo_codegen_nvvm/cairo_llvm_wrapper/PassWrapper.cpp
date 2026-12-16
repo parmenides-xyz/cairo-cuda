@@ -737,3 +737,211 @@ static TargetMachine::CodeGenFileType fromRust(LLVMCairoFileType Type)
   }
 }
 
+extern "C" LLVMCairoResult
+LLVMCairoWriteOutputFile(LLVMTargetMachineRef Target, LLVMPassManagerRef PMR,
+                        LLVMModuleRef M, const char *Path,
+                        LLVMCairoFileType RustFileType)
+{
+  llvm::legacy::PassManager *PM = unwrap<llvm::legacy::PassManager>(PMR);
+  auto FileType = fromRust(RustFileType);
+
+  std::string ErrorInfo;
+  std::error_code EC;
+  raw_fd_ostream OS(Path, EC,
+#if LLVM_VERSION_MAJOR >= 19
+                    sys::fs::OF_None
+#else
+                    sys::fs::F_None
+#endif
+  );
+  if (EC)
+    ErrorInfo = EC.message();
+  if (ErrorInfo != "")
+  {
+    LLVMCairoSetLastError(ErrorInfo.c_str());
+    return LLVMCairoResult::Failure;
+  }
+
+#if LLVM_VERSION_GE(7, 0)
+  unwrap(Target)->addPassesToEmitFile(*PM, OS, nullptr, FileType, false);
+#else
+  unwrap(Target)->addPassesToEmitFile(*PM, OS, FileType, false);
+#endif
+  PM->run(*unwrap(M));
+
+  // Apparently `addPassesToEmitFile` adds a pointer to our on-the-stack output
+  // stream (OS), so the only real safe place to delete this is here? Don't we
+  // wish this was written in Rust?
+  delete PM;
+  return LLVMCairoResult::Success;
+}
+
+// Callback to demangle function name
+// Parameters:
+// * name to be demangled
+// * name len
+// * output buffer
+// * output buffer len
+// Returns len of demangled string, or 0 if demangle failed.
+typedef size_t (*DemangleFn)(const char *, size_t, char *, size_t);
+
+namespace
+{
+
+  class RustAssemblyAnnotationWriter : public AssemblyAnnotationWriter
+  {
+    DemangleFn Demangle;
+    std::vector<char> Buf;
+
+  public:
+    RustAssemblyAnnotationWriter(DemangleFn Demangle) : Demangle(Demangle) {}
+
+    // Return empty string if demangle failed
+    // or if name does not need to be demangled
+    StringRef CallDemangle(StringRef name)
+    {
+      if (!Demangle)
+      {
+        return StringRef();
+      }
+
+      if (Buf.size() < name.size() * 2)
+      {
+        // Semangled name usually shorter than mangled,
+        // but allocate twice as much memory just in case
+        Buf.resize(name.size() * 2);
+      }
+
+      auto R = Demangle(name.data(), name.size(), Buf.data(), Buf.size());
+      if (!R)
+      {
+        // Demangle failed.
+        return StringRef();
+      }
+
+      auto Demangled = StringRef(Buf.data(), R);
+      if (Demangled == name)
+      {
+        // Do not print anything if demangled name is equal to mangled.
+        return StringRef();
+      }
+
+      return Demangled;
+    }
+
+    void emitFunctionAnnot(const Function *F,
+                           formatted_raw_ostream &OS) override
+    {
+      StringRef Demangled = CallDemangle(F->getName());
+      if (Demangled.empty())
+      {
+        return;
+      }
+
+      OS << "; " << Demangled << "\n";
+    }
+
+    void emitInstructionAnnot(const Instruction *I,
+                              formatted_raw_ostream &OS) override
+    {
+      const char *Name;
+      const Value *Value;
+      if (const CallInst *CI = dyn_cast<CallInst>(I))
+      {
+        Name = "call";
+        Value =
+#if LLVM_VERSION_MAJOR >= 19
+            CI->getCalledOperand();
+#else
+            CI->getCalledValue();
+#endif
+      }
+      else if (const InvokeInst *II = dyn_cast<InvokeInst>(I))
+      {
+        Name = "invoke";
+        Value =
+#if LLVM_VERSION_MAJOR >= 19
+            II->getCalledOperand();
+#else
+            II->getCalledValue();
+#endif
+      }
+      else
+      {
+        // Could demangle more operations, e. g.
+        // `store %place, @function`.
+        return;
+      }
+
+      if (!Value->hasName())
+      {
+        return;
+      }
+
+      StringRef Demangled = CallDemangle(Value->getName());
+      if (Demangled.empty())
+      {
+        return;
+      }
+
+      OS << "; " << Name << " " << Demangled << "\n";
+    }
+  };
+
+  class RustPrintModulePass : public ModulePass
+  {
+    raw_ostream *OS;
+    DemangleFn Demangle;
+
+  public:
+    static char ID;
+    RustPrintModulePass() : ModulePass(ID), OS(nullptr), Demangle(nullptr) {}
+    RustPrintModulePass(raw_ostream &OS, DemangleFn Demangle)
+        : ModulePass(ID), OS(&OS), Demangle(Demangle) {}
+
+    bool runOnModule(Module &M) override
+    {
+      RustAssemblyAnnotationWriter AW(Demangle);
+
+      M.print(*OS, &AW, false);
+
+      return false;
+    }
+
+    void getAnalysisUsage(AnalysisUsage &AU) const override
+    {
+      AU.setPreservesAll();
+    }
+
+    static StringRef name() { return "RustPrintModulePass"; }
+  };
+
+} // namespace
+
+namespace llvm
+{
+  void initializeRustPrintModulePassPass(PassRegistry &);
+}
+
+char RustPrintModulePass::ID = 0;
+INITIALIZE_PASS(RustPrintModulePass, "print-rust-module",
+                "Print rust module to stderr", false, false)
+
+// extern "C" void LLVMCairoPrintModule(LLVMPassManagerRef PMR, LLVMModuleRef M,
+//                                     const char *Path, DemangleFn Demangle)
+// {
+//   llvm::legacy::PassManager *PM = unwrap<llvm::legacy::PassManager>(PMR);
+//   std::string ErrorInfo;
+
+//   std::error_code EC;
+//   raw_fd_ostream OS(Path, EC, sys::fs::F_None);
+//   if (EC)
+//     ErrorInfo = EC.message();
+
+//   formatted_raw_ostream FOS(OS);
+
+//   PM->add(new RustPrintModulePass(FOS, Demangle));
+
+//   PM->run(*unwrap(M));
+// }
+
