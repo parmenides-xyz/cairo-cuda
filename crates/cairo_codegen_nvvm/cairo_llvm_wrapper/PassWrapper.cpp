@@ -1580,3 +1580,13 @@ LLVMCairoThinLTOBufferPtr(const LLVMCairoThinLTOBuffer *Buffer)
   return Buffer->data.data();
 }
 
+extern "C" size_t
+LLVMCairoThinLTOBufferLen(const LLVMCairoThinLTOBuffer *Buffer)
+{
+  return Buffer->data.length();
+}
+#endif
+
+// This is what we used to parse upstream bitcode for actual ThinLTO
+// processing.  We'll call this once per module optimized through ThinLTO, and
+// it'll be called concurrently on many threads.
