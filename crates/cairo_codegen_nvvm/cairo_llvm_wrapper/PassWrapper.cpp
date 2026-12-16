@@ -1691,3 +1691,16 @@ LLVMCairoThinLTOPatchDICompileUnit(LLVMModuleRef Mod, DICompileUnit *Unit)
   MD->addOperand(Unit);
 }
 
+extern "C" void
+LLVMCairoThinLTORemoveAvailableExternally(LLVMModuleRef Mod)
+{
+  Module *M = unwrap(Mod);
+  for (Function &F : M->functions())
+  {
+    if (F.hasAvailableExternallyLinkage())
+      F.deleteBody();
+  }
+}
+
+#else
+
