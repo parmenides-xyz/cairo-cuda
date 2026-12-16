@@ -635,3 +635,26 @@ extern "C" void LLVMCairoConfigurePassManagerBuilder(
 
 // Unfortunately, the LLVM C API doesn't provide a way to set the `LibraryInfo`
 // field of a PassManagerBuilder, we expose our own method of doing so.
+extern "C" void LLVMCairoAddBuilderLibraryInfo(LLVMPassManagerBuilderRef PMBR,
+                                              LLVMModuleRef M,
+                                              bool DisableSimplifyLibCalls)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  auto *Builder = unwrap(PMBR);
+#if LLVM_VERSION_MAJOR >= 21
+  Builder->TargetTriple = unwrap(M)->getTargetTriple().str();
+#else
+  Builder->TargetTriple = unwrap(M)->getTargetTriple();
+#endif
+  Builder->DisableSimplifyLibCalls = DisableSimplifyLibCalls;
+#else
+  Triple TargetTriple(unwrap(M)->getTargetTriple());
+  TargetLibraryInfoImpl *TLI = new TargetLibraryInfoImpl(TargetTriple);
+  if (DisableSimplifyLibCalls)
+    TLI->disableAllFunctions();
+  unwrap(PMBR)->LibraryInfo = TLI;
+#endif
+}
+
+// Unfortunately, the LLVM C API doesn't provide a way to create the
+// TargetLibraryInfo pass, so we use this method to do so.
