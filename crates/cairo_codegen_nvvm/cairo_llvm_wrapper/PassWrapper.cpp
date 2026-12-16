@@ -1742,3 +1742,15 @@ LLVMCairoPrepareThinLTOResolveWeak(const LLVMCairoThinLTOData *Data, LLVMModuleR
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTOInternalize(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
+extern "C" bool
+LLVMCairoPrepareThinLTOImport(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
