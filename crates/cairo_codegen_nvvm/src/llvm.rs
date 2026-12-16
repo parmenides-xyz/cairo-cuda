@@ -43,3 +43,17 @@ impl Hash for Value {
 }
 
 impl fmt::Debug for Value {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        unsafe {
+            // ideally we'd print the type but the llvm 7 C api doesnt have a way to do this :(
+            f.write_str("(")?;
+            let ptr = LLVMPrintValueToString(self);
+            let cstr = CString::from_raw(ptr);
+            let string = cstr.to_string_lossy();
+            f.write_str(&string)?;
+            f.write_str(")")
+        }
+    }
+}
+
+impl LLVMCairoResult {
