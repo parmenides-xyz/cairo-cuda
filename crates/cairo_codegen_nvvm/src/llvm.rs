@@ -1,0 +1,39 @@
+//! LLVM FFI functions.
+//!
+//! The reason we don't use rustc's llvm FFI is because rustc uses llvm 13 (at the time of writing).
+//! While NVVM expects llvm 7 bitcode/suppported things. And we don't use llvm-sys because this allows us
+//! to only include what we need, as well as use safe references instead of pointers.
+//!
+//! Most of this code was taken from rustc_codegen_llvm with many things removed.
+
+#![allow(
+    non_camel_case_types,
+    non_snake_case,
+    non_upper_case_globals,
+    clippy::enum_variant_names
+)]
+// we have a lot of functions we linked to from cg_llvm that we don't use
+// but likely will use in the future, so we ignore any unused functions
+// in case we need them in the future for things like debug info or LTO.
+#![allow(dead_code)]
+use libc::{c_char, c_uint, c_void, size_t};
+use libc::{c_int, c_ulonglong};
+use melior::dialect::arith::CmpiPredicate;
+use std::ffi::{CStr, CString};
+use std::fmt;
+use std::hash::{Hash, Hasher};
+use std::marker::PhantomData;
+use std::ptr::{self};
+
+use crate::{builder::unnamed, common::AsCCharPtr};
+pub use debuginfo::*;
+
+impl PartialEq for Value {
+    fn eq(&self, other: &Self) -> bool {
+        ptr::eq(self, other)
+    }
+}
+
+impl Eq for Value {}
+
+impl Hash for Value {
