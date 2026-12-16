@@ -1234,3 +1234,9 @@ LLVMCairoThinLTOBufferPtr(const LLVMCairoThinLTOBuffer *Buffer)
   return Buffer->data.data();
 }
 
+extern "C" size_t
+LLVMCairoThinLTOBufferLen(const LLVMCairoThinLTOBuffer *Buffer)
+{
+  return Buffer->data.length();
+}
+#else
