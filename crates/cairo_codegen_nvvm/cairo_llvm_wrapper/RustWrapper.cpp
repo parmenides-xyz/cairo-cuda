@@ -2246,3 +2246,12 @@ extern "C" LLVMValueRef
 {
   return nullptr;
 }
+extern "C" LLVMValueRef
+    LLVMCairoBuildMaxNum(LLVMBuilderRef, LLVMValueRef, LLVMValueRef)
+{
+  return nullptr;
+}
+#endif
+
+// Backport for LLVM < 8.0
+#if LLVM_VERSION_LT(8, 0)
