@@ -945,3 +945,24 @@ INITIALIZE_PASS(RustPrintModulePass, "print-rust-module",
 //   PM->run(*unwrap(M));
 // }
 
+extern "C" LLVMCairoResult
+LLVMCairoPrintModule(LLVMModuleRef M, const char *Path, size_t PathLen, DemangleFn Demangle)
+{
+  std::string ErrorInfo;
+  std::error_code EC;
+  raw_fd_ostream OS(StringRef(Path, PathLen), EC, sys::fs::OF_None);
+  if (EC)
+    ErrorInfo = EC.message();
+  if (ErrorInfo != "")
+  {
+    LLVMCairoSetLastError(ErrorInfo.c_str());
+    return LLVMCairoResult::Failure;
+  }
+
+  RustAssemblyAnnotationWriter AAW(Demangle);
+  formatted_raw_ostream FOS(OS);
+  unwrap(M)->print(FOS, &AAW);
+
+  return LLVMCairoResult::Success;
+}
+
