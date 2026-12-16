@@ -226,3 +226,11 @@ extern "C" LLVMCairoPassKind LLVMCairoPassKind(LLVMPassRef RustPass)
   return toRust(Pass->getPassKind());
 }
 
+extern "C" void LLVMCairoAddPass(LLVMPassManagerRef PMR, LLVMPassRef RustPass)
+{
+  assert(RustPass);
+  Pass *Pass = unwrap(RustPass);
+  PassManagerBase *PMB = unwrap(PMR);
+  PMB->add(Pass);
+}
+
