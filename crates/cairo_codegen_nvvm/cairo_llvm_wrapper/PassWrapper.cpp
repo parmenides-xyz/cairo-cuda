@@ -1730,3 +1730,15 @@ LLVMCairoCreateThinLTOData(LLVMCairoThinLTOModule *modules,
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTORename(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
+extern "C" bool
+LLVMCairoPrepareThinLTOResolveWeak(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
