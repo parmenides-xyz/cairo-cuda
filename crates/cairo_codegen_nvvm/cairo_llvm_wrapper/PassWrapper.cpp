@@ -1811,3 +1811,10 @@ LLVMCairoThinLTOPatchDICompileUnit(LLVMModuleRef Mod)
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" void
+LLVMCairoThinLTORemoveAvailableExternally(LLVMModuleRef Mod)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
+#endif // LLVM_VERSION_GE(4, 0)
