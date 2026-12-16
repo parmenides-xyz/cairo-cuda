@@ -206,3 +206,16 @@ static LLVMCairoPassKind toRust(PassKind Kind)
   }
 }
 
+extern "C" LLVMPassRef LLVMCairoFindAndCreatePass(const char *PassName, size_t PassNameLen)
+{
+  StringRef SR(PassName, PassNameLen);
+  PassRegistry *PR = PassRegistry::getPassRegistry();
+
+  const PassInfo *PI = PR->getPassInfo(SR);
+  if (PI)
+  {
+    return wrap(PI->createPass());
+  }
+  return nullptr;
+}
+
