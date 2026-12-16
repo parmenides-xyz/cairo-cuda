@@ -325,3 +325,131 @@ extern "C" bool LLVMCairoPassManagerBuilderPopulateThinLTOPassManager(
 GEN_SUBTARGETS
 #undef SUBTARGET
 
+extern "C" bool LLVMCairoHasFeature(LLVMTargetMachineRef TM,
+                                   const char *Feature)
+{
+#if LLVM_VERSION_GE(6, 0)
+  TargetMachine *Target = unwrap(TM);
+  const MCSubtargetInfo *MCInfo = Target->getMCSubtargetInfo();
+  return MCInfo->checkFeatures(std::string("+") + Feature);
+#else
+  return false;
+#endif
+}
+
+enum class LLVMCairoCodeModel
+{
+  Other,
+  Small,
+  Kernel,
+  Medium,
+  Large,
+  None,
+};
+
+static CodeModel::Model fromRust(LLVMCairoCodeModel Model)
+{
+  switch (Model)
+  {
+  case LLVMCairoCodeModel::Small:
+    return CodeModel::Small;
+  case LLVMCairoCodeModel::Kernel:
+    return CodeModel::Kernel;
+  case LLVMCairoCodeModel::Medium:
+    return CodeModel::Medium;
+  case LLVMCairoCodeModel::Large:
+    return CodeModel::Large;
+  default:
+    report_fatal_error("Bad CodeModel.");
+  }
+}
+
+enum class LLVMCairoCodeGenOptLevel
+{
+  Other,
+  None,
+  Less,
+  Default,
+  Aggressive,
+};
+
+#if LLVM_VERSION_MAJOR >= 19
+using CodeGenOptLevelEnum = llvm::CodeGenOptLevel;
+#else
+using CodeGenOptLevelEnum = CodeGenOpt::Level;
+#endif
+
+static CodeGenOptLevelEnum fromRust(LLVMCairoCodeGenOptLevel Level)
+{
+  switch (Level)
+  {
+  case LLVMCairoCodeGenOptLevel::None:
+    return CodeGenOptLevelEnum::None;
+  case LLVMCairoCodeGenOptLevel::Less:
+    return CodeGenOptLevelEnum::Less;
+  case LLVMCairoCodeGenOptLevel::Default:
+    return CodeGenOptLevelEnum::Default;
+  case LLVMCairoCodeGenOptLevel::Aggressive:
+    return CodeGenOptLevelEnum::Aggressive;
+  default:
+    report_fatal_error("Bad CodeGenOptLevel.");
+  }
+}
+
+enum class LLVMCairoRelocMode
+{
+  Default,
+  Static,
+  PIC,
+  DynamicNoPic,
+  ROPI,
+  RWPI,
+  ROPIRWPI,
+};
+
+#if LLVM_VERSION_MAJOR >= 19
+static std::optional<Reloc::Model> fromRust(LLVMCairoRelocMode RustReloc)
+#else
+static Optional<Reloc::Model> fromRust(LLVMCairoRelocMode RustReloc)
+#endif
+{
+  switch (RustReloc)
+  {
+  case LLVMCairoRelocMode::Default:
+#if LLVM_VERSION_MAJOR >= 19
+    return std::nullopt;
+#else
+    return None;
+#endif
+  case LLVMCairoRelocMode::Static:
+    return Reloc::Static;
+  case LLVMCairoRelocMode::PIC:
+    return Reloc::PIC_;
+  case LLVMCairoRelocMode::DynamicNoPic:
+    return Reloc::DynamicNoPIC;
+#if LLVM_VERSION_GE(4, 0)
+  case LLVMCairoRelocMode::ROPI:
+    return Reloc::ROPI;
+  case LLVMCairoRelocMode::RWPI:
+    return Reloc::RWPI;
+  case LLVMCairoRelocMode::ROPIRWPI:
+    return Reloc::ROPI_RWPI;
+#else
+  default:
+    break;
+#endif
+  }
+  report_fatal_error("Bad RelocModel.");
+}
+
+#if LLVM_RUSTLLVM
+/// getLongestEntryLength - Return the length of the longest entry in the table.
+///
+static size_t getLongestEntryLength(ArrayRef<SubtargetFeatureKV> Table)
+{
+  size_t MaxLen = 0;
+  for (auto &I : Table)
+    MaxLen = std::max(MaxLen, std::strlen(I.Key));
+  return MaxLen;
+}
+
