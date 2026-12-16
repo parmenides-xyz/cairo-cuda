@@ -166,3 +166,43 @@ extern "C" void LLVMPassManagerBuilderPopulateLTOPassManager(
 }
 #endif
 
+extern "C" void LLVMInitializePasses()
+{
+#if LLVM_VERSION_MAJOR >= 19
+  // LLVM 21's pass pipeline is driven through PassBuilder, so the legacy
+  // registry initialization hooks are not needed here.
+#else
+  PassRegistry &Registry = *PassRegistry::getPassRegistry();
+  initializeCore(Registry);
+  initializeCodeGen(Registry);
+  initializeScalarOpts(Registry);
+  initializeVectorization(Registry);
+  initializeIPO(Registry);
+  initializeAnalysis(Registry);
+  initializeTransformUtils(Registry);
+  initializeInstCombine(Registry);
+  initializeInstrumentation(Registry);
+  initializeTarget(Registry);
+#endif
+}
+
+enum class LLVMCairoPassKind
+{
+  Other,
+  Function,
+  Module,
+};
+
+static LLVMCairoPassKind toRust(PassKind Kind)
+{
+  switch (Kind)
+  {
+  case PT_Function:
+    return LLVMCairoPassKind::Function;
+  case PT_Module:
+    return LLVMCairoPassKind::Module;
+  default:
+    return LLVMCairoPassKind::Other;
+  }
+}
+
