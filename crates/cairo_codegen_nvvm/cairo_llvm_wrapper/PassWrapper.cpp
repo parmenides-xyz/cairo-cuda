@@ -1070,3 +1070,8 @@ LLVMCairoSetDataLayoutFromTargetMachine(LLVMModuleRef Module,
   unwrap(Module)->setDataLayout(Target->createDataLayout());
 }
 
+extern "C" void LLVMCairoSetModulePIELevel(LLVMModuleRef M)
+{
+  unwrap(M)->setPIELevel(PIELevel::Level::Large);
+}
+
