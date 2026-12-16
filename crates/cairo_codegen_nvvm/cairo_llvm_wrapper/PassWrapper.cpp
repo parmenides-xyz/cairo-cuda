@@ -219,3 +219,10 @@ extern "C" LLVMPassRef LLVMCairoFindAndCreatePass(const char *PassName, size_t P
   return nullptr;
 }
 
+extern "C" LLVMCairoPassKind LLVMCairoPassKind(LLVMPassRef RustPass)
+{
+  assert(RustPass);
+  Pass *Pass = unwrap(RustPass);
+  return toRust(Pass->getPassKind());
+}
+
