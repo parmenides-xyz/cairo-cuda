@@ -2221,3 +2221,12 @@ LLVMCairoBuildVectorReduceFMax(LLVMBuilderRef, LLVMValueRef, bool)
 #endif
 
 #if LLVM_VERSION_LT(4, 0)
+extern "C" LLVMValueRef
+LLVMBuildExactUDiv(LLVMBuilderRef B, LLVMValueRef LHS,
+                   LLVMValueRef RHS, const char *Name)
+{
+  return wrap(unwrap(B)->CreateExactUDiv(unwrap(LHS), unwrap(RHS), Name));
+}
+#endif
+
+#if LLVM_VERSION_GE(6, 0)
