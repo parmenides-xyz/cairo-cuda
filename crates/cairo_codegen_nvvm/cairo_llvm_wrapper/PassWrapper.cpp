@@ -151,3 +151,9 @@ extern "C" void LLVMPassManagerBuilderPopulateModulePassManager(
     PM->add(createAlwaysInlinerLegacyPass(Builder->AddLifetimes));
 }
 
+extern "C" void LLVMPassManagerBuilderPopulateFunctionPassManager(
+    LLVMPassManagerBuilderRef,
+    LLVMPassManagerRef)
+{
+}
+
