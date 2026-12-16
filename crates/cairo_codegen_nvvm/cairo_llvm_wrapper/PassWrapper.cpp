@@ -1075,3 +1075,15 @@ extern "C" void LLVMCairoSetModulePIELevel(LLVMModuleRef M)
   unwrap(M)->setPIELevel(PIELevel::Level::Large);
 }
 
+extern "C" bool
+LLVMCairoThinLTOAvailable()
+{
+#if LLVM_VERSION_MAJOR >= 19
+  return false;
+#elif LLVM_VERSION_GE(4, 0)
+  return true;
+#else
+  return false;
+#endif
+}
+
