@@ -573,3 +573,11 @@ extern "C" LLVMTargetMachineRef LLVMCairoCreateTargetMachine(
   return wrap(TM);
 }
 
+extern "C" void LLVMCairoDisposeTargetMachine(LLVMTargetMachineRef TM)
+{
+  delete unwrap(TM);
+}
+
+// Unfortunately, LLVM doesn't expose a C API to add the corresponding analysis
+// passes for a target to a pass manager. We export that functionality through
+// this function.
