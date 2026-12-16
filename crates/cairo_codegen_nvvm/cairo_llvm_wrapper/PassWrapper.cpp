@@ -1214,3 +1214,11 @@ struct LLVMCairoThinLTOBuffer
   std::string data;
 };
 
+extern "C" LLVMCairoThinLTOBuffer *
+LLVMCairoThinLTOBufferCreate(LLVMModuleRef M)
+{
+  (void)M;
+  auto Ret = new LLVMCairoThinLTOBuffer();
+  return Ret;
+}
+
