@@ -1797,3 +1797,11 @@ LLVMCairoParseBitcodeForThinLTO(LLVMContextRef Context,
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" void
+LLVMCairoThinLTOGetDICompileUnit(LLVMModuleRef Mod,
+                                DICompileUnit **A,
+                                DICompileUnit **B)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
