@@ -37,3 +37,9 @@ impl PartialEq for Value {
 impl Eq for Value {}
 
 impl Hash for Value {
+    fn hash<H: Hasher>(&self, hasher: &mut H) {
+        (self as *const Self).hash(hasher);
+    }
+}
+
+impl fmt::Debug for Value {
