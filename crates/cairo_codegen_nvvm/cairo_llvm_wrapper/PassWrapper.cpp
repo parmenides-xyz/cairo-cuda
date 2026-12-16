@@ -1153,3 +1153,17 @@ struct LLVMCairoThinLTOModule
   size_t len;
 };
 
+extern "C" LLVMCairoThinLTOData *
+LLVMCairoCreateThinLTOData(LLVMCairoThinLTOModule *modules,
+                          int num_modules,
+                          const char **preserved_symbols,
+                          int num_symbols)
+{
+  (void)modules;
+  (void)num_modules;
+  (void)preserved_symbols;
+  (void)num_symbols;
+  LLVMCairoSetLastError("ThinLTO indexing is not implemented for LLVM 21 yet");
+  return nullptr;
+}
+
