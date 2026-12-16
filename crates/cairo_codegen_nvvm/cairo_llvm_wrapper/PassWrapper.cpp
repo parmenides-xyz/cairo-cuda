@@ -234,3 +234,94 @@ extern "C" void LLVMCairoAddPass(LLVMPassManagerRef PMR, LLVMPassRef RustPass)
   PMB->add(Pass);
 }
 
+extern "C" bool LLVMCairoPassManagerBuilderPopulateThinLTOPassManager(
+    LLVMPassManagerBuilderRef PMBR,
+    LLVMPassManagerRef PMR)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  (void)PMBR;
+  (void)PMR;
+  return false;
+#elif LLVM_VERSION_GE(4, 0)
+  unwrap(PMBR)->populateThinLTOPassManager(*unwrap(PMR));
+  return true;
+#else
+  return false;
+#endif
+}
+
+#ifdef LLVM_COMPONENT_X86
+#define SUBTARGET_X86 SUBTARGET(X86)
+#else
+#define SUBTARGET_X86
+#endif
+
+#ifdef LLVM_COMPONENT_ARM
+#define SUBTARGET_ARM SUBTARGET(ARM)
+#else
+#define SUBTARGET_ARM
+#endif
+
+#ifdef LLVM_COMPONENT_AARCH64
+#define SUBTARGET_AARCH64 SUBTARGET(AArch64)
+#else
+#define SUBTARGET_AARCH64
+#endif
+
+#ifdef LLVM_COMPONENT_MIPS
+#define SUBTARGET_MIPS SUBTARGET(Mips)
+#else
+#define SUBTARGET_MIPS
+#endif
+
+#ifdef LLVM_COMPONENT_POWERPC
+#define SUBTARGET_PPC SUBTARGET(PPC)
+#else
+#define SUBTARGET_PPC
+#endif
+
+#ifdef LLVM_COMPONENT_SYSTEMZ
+#define SUBTARGET_SYSTEMZ SUBTARGET(SystemZ)
+#else
+#define SUBTARGET_SYSTEMZ
+#endif
+
+#ifdef LLVM_COMPONENT_MSP430
+#define SUBTARGET_MSP430 SUBTARGET(MSP430)
+#else
+#define SUBTARGET_MSP430
+#endif
+
+#ifdef LLVM_COMPONENT_SPARC
+#define SUBTARGET_SPARC SUBTARGET(Sparc)
+#else
+#define SUBTARGET_SPARC
+#endif
+
+#ifdef LLVM_COMPONENT_HEXAGON
+#define SUBTARGET_HEXAGON SUBTARGET(Hexagon)
+#else
+#define SUBTARGET_HEXAGON
+#endif
+
+#define GEN_SUBTARGETS \
+  SUBTARGET_X86        \
+  SUBTARGET_ARM        \
+  SUBTARGET_AARCH64    \
+  SUBTARGET_MIPS       \
+  SUBTARGET_PPC        \
+  SUBTARGET_SYSTEMZ    \
+  SUBTARGET_MSP430     \
+  SUBTARGET_SPARC      \
+  SUBTARGET_HEXAGON
+
+#define SUBTARGET(x)                                \
+  namespace llvm                                    \
+  {                                                 \
+    extern const SubtargetFeatureKV x##FeatureKV[]; \
+    extern const SubtargetFeatureKV x##SubTypeKV[]; \
+  }
+
+GEN_SUBTARGETS
+#undef SUBTARGET
+
