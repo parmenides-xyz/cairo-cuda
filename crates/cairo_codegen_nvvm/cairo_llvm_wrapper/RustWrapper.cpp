@@ -2241,3 +2241,8 @@ LLVMCairoBuildMaxNum(LLVMBuilderRef B, LLVMValueRef LHS, LLVMValueRef RHS)
   return wrap(unwrap(B)->CreateMaxNum(unwrap(LHS), unwrap(RHS)));
 }
 #else
+extern "C" LLVMValueRef
+    LLVMCairoBuildMinNum(LLVMBuilderRef, LLVMValueRef, LLVMValueRef)
+{
+  return nullptr;
+}
