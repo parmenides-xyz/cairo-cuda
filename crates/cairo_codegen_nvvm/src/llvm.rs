@@ -105,3 +105,10 @@ impl Attribute {
     pub fn apply_callsite(&self, idx: AttributePlace, callsite: &Value) {
         unsafe { LLVMCairoAddCallSiteAttribute(callsite, idx.as_uint(), *self) }
     }
+
+    pub fn unapply_llfn(&self, idx: AttributePlace, llfn: &Value) {
+        unsafe { LLVMCairoRemoveFunctionAttributes(llfn, idx.as_uint(), *self) }
+    }
+}
+
+/// Safe wrapper around `LLVMGetParam`, because segfaults are no fun.
