@@ -1704,3 +1704,20 @@ LLVMCairoThinLTORemoveAvailableExternally(LLVMModuleRef Mod)
 
 #else
 
+extern "C" bool
+LLVMCairoWriteThinBitcodeToFile(LLVMPassManagerRef PMR,
+                               LLVMModuleRef M,
+                               const char *BcFile
+                               size_t BcFileName)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
+struct LLVMCairoThinLTOData
+{
+};
+
+struct LLVMCairoThinLTOModule
+{
+};
+
