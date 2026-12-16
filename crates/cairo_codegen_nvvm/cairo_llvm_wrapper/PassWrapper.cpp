@@ -1,0 +1,105 @@
+// Copyright 2013 The Rust Project Developers. See the COPYRIGHT
+// file at the top-level directory of this distribution and at
+// http://rust-lang.org/COPYRIGHT.
+//
+// Licensed under the Apache License, Version 2.0 <LICENSE-APACHE or
+// http://www.apache.org/licenses/LICENSE-2.0> or the MIT license
+// <LICENSE-MIT or http://opensource.org/licenses/MIT>, at your
+// option. This file may not be copied, modified, or distributed
+// except according to those terms.
+
+#include <stdio.h>
+
+#include <vector>
+#include <set>
+#include <optional>
+#include <string>
+
+#include "rustllvm.h"
+
+#include "llvm/Analysis/TargetLibraryInfo.h"
+#include "llvm/Analysis/TargetTransformInfo.h"
+#include "llvm/IR/AutoUpgrade.h"
+#include "llvm/IR/AssemblyAnnotationWriter.h"
+#include "llvm/Support/CBindingWrapping.h"
+#include "llvm/Support/FileSystem.h"
+#if LLVM_VERSION_MAJOR >= 19
+#include "llvm/Transforms/IPO/Internalize.h"
+#endif
+#if LLVM_VERSION_MAJOR >= 19
+#include "llvm/TargetParser/Host.h"
+#else
+#include "llvm/Support/Host.h"
+#endif
+#include "llvm/Target/TargetMachine.h"
+#if LLVM_VERSION_MAJOR < 19
+#include "llvm/Transforms/IPO/PassManagerBuilder.h"
+#endif
+
+#if LLVM_VERSION_GE(6, 0)
+#include "llvm/CodeGen/TargetSubtargetInfo.h"
+#include "llvm/IR/IntrinsicInst.h"
+#else
+#include "llvm/Target/TargetSubtargetInfo.h"
+#endif
+
+#if LLVM_VERSION_GE(4, 0)
+#include "llvm/Transforms/IPO/AlwaysInliner.h"
+#include "llvm/Transforms/IPO/FunctionImport.h"
+#include "llvm/Transforms/Utils/FunctionImportUtils.h"
+#include "llvm/LTO/LTO.h"
+#if LLVM_VERSION_LE(4, 0)
+#include "llvm/Object/ModuleSummaryIndexObjectFile.h"
+#endif
+#endif
+
+#if LLVM_VERSION_MAJOR < 19
+#include "llvm-c/Transforms/PassManagerBuilder.h"
+#else
+typedef struct LLVMOpaquePassManagerBuilder *LLVMPassManagerBuilderRef;
+#endif
+
+#if LLVM_VERSION_GE(4, 0)
+#define PGO_AVAILABLE
+#endif
+
+using namespace llvm;
+using namespace llvm::legacy;
+
+extern cl::opt<bool> EnableARMEHABI;
+
+typedef struct LLVMOpaquePass *LLVMPassRef;
+typedef struct LLVMOpaqueTargetMachine *LLVMTargetMachineRef;
+
+DEFINE_STDCXX_CONVERSION_FUNCTIONS(Pass, LLVMPassRef)
+DEFINE_STDCXX_CONVERSION_FUNCTIONS(TargetMachine, LLVMTargetMachineRef)
+#if LLVM_VERSION_MAJOR < 19
+DEFINE_STDCXX_CONVERSION_FUNCTIONS(PassManagerBuilder,
+                                   LLVMPassManagerBuilderRef)
+#else
+struct LLVMOpaquePassManagerBuilder
+{
+  unsigned OptLevel = 0;
+  unsigned SizeLevel = 0;
+  bool MergeFunctions = false;
+  bool SLPVectorize = false;
+  bool LoopVectorize = false;
+  bool PrepareForThinLTO = false;
+  bool DisableUnrollLoops = false;
+  bool DisableSimplifyLibCalls = false;
+  bool UseAlwaysInline = false;
+  bool AddLifetimes = false;
+  int InlinerThreshold = -1;
+  std::string TargetTriple;
+};
+
+static LLVMOpaquePassManagerBuilder *unwrap(LLVMPassManagerBuilderRef PMB)
+{
+  return PMB;
+}
+
+extern "C" LLVMPassManagerBuilderRef LLVMPassManagerBuilderCreate()
+{
+  return new LLVMOpaquePassManagerBuilder();
+}
+
