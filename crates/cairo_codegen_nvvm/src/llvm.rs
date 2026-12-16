@@ -98,3 +98,10 @@ impl Attribute {
     }
 
     #[cfg(feature = "llvm19")]
+    pub fn apply_llfn_with_type(&self, idx: AttributePlace, llfn: &Value, ty: &Type) {
+        unsafe { LLVMCairoAddFunctionAttributeWithType(llfn, idx.as_uint(), *self, ty) }
+    }
+
+    pub fn apply_callsite(&self, idx: AttributePlace, callsite: &Value) {
+        unsafe { LLVMCairoAddCallSiteAttribute(callsite, idx.as_uint(), *self) }
+    }
