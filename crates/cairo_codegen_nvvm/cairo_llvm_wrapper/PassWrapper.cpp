@@ -114,3 +114,10 @@ extern "C" void LLVMPassManagerBuilderSetSizeLevel(LLVMPassManagerBuilderRef PMB
   unwrap(PMB)->SizeLevel = Value;
 }
 
+extern "C" void LLVMPassManagerBuilderSetDisableUnrollLoops(
+    LLVMPassManagerBuilderRef PMB,
+    LLVMBool Value)
+{
+  unwrap(PMB)->DisableUnrollLoops = Value;
+}
+
