@@ -1200,3 +1200,17 @@ LLVMCairoPrepareThinLTOInternalize(const LLVMCairoThinLTOData *Data, LLVMModuleR
   return false;
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTOImport(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  (void)Data;
+  (void)M;
+  LLVMCairoSetLastError("ThinLTO importing is not implemented for LLVM 21 yet");
+  return false;
+}
+
+struct LLVMCairoThinLTOBuffer
+{
+  std::string data;
+};
+
