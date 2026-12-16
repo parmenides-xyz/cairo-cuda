@@ -57,3 +57,29 @@ impl fmt::Debug for Value {
 }
 
 impl LLVMCairoResult {
+    pub fn into_result(self) -> Result<(), ()> {
+        match self {
+            LLVMCairoResult::Success => Ok(()),
+            LLVMCairoResult::Failure => Err(()),
+        }
+    }
+}
+
+#[derive(Copy, Clone, PartialEq)]
+#[repr(C)]
+pub enum CodeGenOptSize {
+    CodeGenOptSizeNone = 0,
+    CodeGenOptSizeDefault = 1,
+    CodeGenOptSizeAggressive = 2,
+}
+
+pub use self::CodeGenOptSize::*;
+
+#[derive(Copy, Clone)]
+pub enum AttributePlace {
+    ReturnValue,
+    Argument(u32),
+    Function,
+}
+
+impl AttributePlace {
