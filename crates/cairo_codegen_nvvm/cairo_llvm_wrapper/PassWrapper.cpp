@@ -131,3 +131,23 @@ extern "C" void LLVMPassManagerBuilderUseInlinerWithThreshold(
   Builder->InlinerThreshold = Threshold;
 }
 
+extern "C" void LLVMPassManagerBuilderPopulateModulePassManager(
+    LLVMPassManagerBuilderRef PMB,
+    LLVMPassManagerRef PMR)
+{
+  auto *Builder = unwrap(PMB);
+  PassManagerBase *PM = unwrap(PMR);
+
+  if (!Builder->TargetTriple.empty())
+  {
+    Triple TargetTriple(Builder->TargetTriple);
+    TargetLibraryInfoImpl TLII(TargetTriple);
+    if (Builder->DisableSimplifyLibCalls)
+      TLII.disableAllFunctions();
+    PM->add(new TargetLibraryInfoWrapperPass(TLII));
+  }
+
+  if (Builder->UseAlwaysInline)
+    PM->add(createAlwaysInlinerLegacyPass(Builder->AddLifetimes));
+}
+
