@@ -1754,3 +1754,13 @@ LLVMCairoPrepareThinLTOImport(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" void
+LLVMCairoFreeThinLTOData(LLVMCairoThinLTOData *Data)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
+struct LLVMCairoThinLTOBuffer
+{
+};
+
