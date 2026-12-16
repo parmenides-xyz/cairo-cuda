@@ -1568,3 +1568,15 @@ LLVMCairoThinLTOBufferCreate(LLVMModuleRef M)
   return Ret.release();
 }
 
+extern "C" void
+LLVMCairoThinLTOBufferFree(LLVMCairoThinLTOBuffer *Buffer)
+{
+  delete Buffer;
+}
+
+extern "C" const void *
+LLVMCairoThinLTOBufferPtr(const LLVMCairoThinLTOBuffer *Buffer)
+{
+  return Buffer->data.data();
+}
+
