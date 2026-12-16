@@ -1519,3 +1519,37 @@ LLVMCairoPrepareThinLTOInternalize(const LLVMCairoThinLTOData *Data, LLVMModuleR
   return true;
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTOImport(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  Module &Mod = *unwrap(M);
+  const auto &ImportList = Data->ImportLists.lookup(Mod.getModuleIdentifier());
+  auto Loader = [&](StringRef Identifier)
+  {
+    const auto &Memory = Data->ModuleMap.lookup(Identifier);
+    auto &Context = Mod.getContext();
+    return getLazyBitcodeModule(Memory, Context, true, true);
+  };
+  FunctionImporter Importer(Data->Index, Loader);
+  Expected<bool> Result = Importer.importFunctions(Mod, ImportList);
+  if (!Result)
+  {
+    LLVMCairoSetLastError(toString(Result.takeError()).c_str());
+    return false;
+  }
+  return true;
+}
+
+// This struct and various functions are sort of a hack right now, but the
+// problem is that we've got in-memory LLVM modules after we generate and
+// optimize all codegen-units for one compilation in rustc. To be compatible
+// with the LTO support above we need to serialize the modules plus their
+// ThinLTO summary into memory.
+//
+// This structure is basically an owned version of a serialize module, with
+// a ThinLTO summary attached.
+struct LLVMCairoThinLTOBuffer
+{
+  std::string data;
+};
+
