@@ -157,3 +157,12 @@ extern "C" void LLVMPassManagerBuilderPopulateFunctionPassManager(
 {
 }
 
+extern "C" void LLVMPassManagerBuilderPopulateLTOPassManager(
+    LLVMPassManagerBuilderRef,
+    LLVMPassManagerRef,
+    LLVMBool,
+    LLVMBool)
+{
+}
+#endif
+
