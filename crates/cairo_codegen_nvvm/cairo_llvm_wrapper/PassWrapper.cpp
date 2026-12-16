@@ -121,3 +121,13 @@ extern "C" void LLVMPassManagerBuilderSetDisableUnrollLoops(
   unwrap(PMB)->DisableUnrollLoops = Value;
 }
 
+extern "C" void LLVMPassManagerBuilderUseInlinerWithThreshold(
+    LLVMPassManagerBuilderRef PMB,
+    unsigned Threshold)
+{
+  auto *Builder = unwrap(PMB);
+  Builder->UseAlwaysInline = false;
+  Builder->AddLifetimes = false;
+  Builder->InlinerThreshold = Threshold;
+}
+
