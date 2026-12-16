@@ -2203,3 +2203,13 @@ LLVMCairoBuildVectorReduceMin(LLVMBuilderRef, LLVMValueRef, bool)
 {
   return nullptr;
 }
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceMax(LLVMBuilderRef, LLVMValueRef, bool)
+{
+  return nullptr;
+}
+extern "C" LLVMValueRef
+LLVMCairoBuildVectorReduceFMin(LLVMBuilderRef, LLVMValueRef, bool)
+{
+  return nullptr;
+}
