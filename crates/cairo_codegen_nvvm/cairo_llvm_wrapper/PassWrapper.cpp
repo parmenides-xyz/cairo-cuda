@@ -1191,3 +1191,12 @@ LLVMCairoPrepareThinLTOResolveWeak(const LLVMCairoThinLTOData *Data, LLVMModuleR
   return false;
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTOInternalize(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  (void)Data;
+  (void)M;
+  LLVMCairoSetLastError("ThinLTO internalization is not implemented for LLVM 21 yet");
+  return false;
+}
+
