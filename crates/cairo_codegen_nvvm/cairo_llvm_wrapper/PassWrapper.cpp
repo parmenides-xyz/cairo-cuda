@@ -1764,3 +1764,15 @@ struct LLVMCairoThinLTOBuffer
 {
 };
 
+extern "C" LLVMCairoThinLTOBuffer *
+LLVMCairoThinLTOBufferCreate(LLVMModuleRef M)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
+extern "C" void
+LLVMCairoThinLTOBufferFree(LLVMCairoThinLTOBuffer *Buffer)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
