@@ -103,3 +103,14 @@ extern "C" LLVMPassManagerBuilderRef LLVMPassManagerBuilderCreate()
   return new LLVMOpaquePassManagerBuilder();
 }
 
+extern "C" void LLVMPassManagerBuilderDispose(LLVMPassManagerBuilderRef PMB)
+{
+  delete unwrap(PMB);
+}
+
+extern "C" void LLVMPassManagerBuilderSetSizeLevel(LLVMPassManagerBuilderRef PMB,
+                                                   unsigned Value)
+{
+  unwrap(PMB)->SizeLevel = Value;
+}
+
