@@ -1553,3 +1553,18 @@ struct LLVMCairoThinLTOBuffer
   std::string data;
 };
 
+extern "C" LLVMCairoThinLTOBuffer *
+LLVMCairoThinLTOBufferCreate(LLVMModuleRef M)
+{
+  auto Ret = llvm::make_unique<LLVMCairoThinLTOBuffer>();
+  {
+    raw_string_ostream OS(Ret->data);
+    {
+      legacy::PassManager PM;
+      PM.add(createWriteThinLTOBitcodePass(OS));
+      PM.run(*unwrap(M));
+    }
+  }
+  return Ret.release();
+}
+
