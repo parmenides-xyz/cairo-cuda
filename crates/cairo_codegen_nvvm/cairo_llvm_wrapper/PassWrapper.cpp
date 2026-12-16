@@ -1014,3 +1014,27 @@ extern "C" void LLVMCairoAddAlwaysInlinePass(LLVMPassManagerBuilderRef PMBR,
 #endif
 }
 
+extern "C" void LLVMCairoRunRestrictionPass(LLVMModuleRef M, char **Symbols,
+                                           size_t Len)
+{
+  auto PreserveFunctions = [=](const GlobalValue &GV)
+  {
+    for (size_t I = 0; I < Len; I++)
+    {
+      if (GV.getName() == Symbols[I])
+      {
+        return true;
+      }
+    }
+    return false;
+  };
+
+#if LLVM_VERSION_MAJOR >= 19
+  llvm::internalizeModule(*unwrap(M), PreserveFunctions);
+#else
+  llvm::legacy::PassManager passes;
+  passes.add(llvm::createInternalizePass(PreserveFunctions));
+  passes.run(*unwrap(M));
+#endif
+}
+
