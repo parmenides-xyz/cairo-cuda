@@ -997,3 +997,20 @@ extern "C" void LLVMCairoPrintPasses()
   PR->enumerateWith(&Listener);
 }
 
+extern "C" void LLVMCairoAddAlwaysInlinePass(LLVMPassManagerBuilderRef PMBR,
+                                            bool AddLifetimes)
+{
+#if LLVM_VERSION_MAJOR >= 19
+  auto *Builder = unwrap(PMBR);
+  Builder->UseAlwaysInline = true;
+  Builder->AddLifetimes = AddLifetimes;
+  Builder->InlinerThreshold = -1;
+#else
+#if LLVM_VERSION_GE(4, 0)
+  unwrap(PMBR)->Inliner = llvm::createAlwaysInlinerLegacyPass(AddLifetimes);
+#else
+  unwrap(PMBR)->Inliner = createAlwaysInlinerPass(AddLifetimes);
+#endif
+#endif
+}
+
