@@ -1590,3 +1590,25 @@ LLVMCairoThinLTOBufferLen(const LLVMCairoThinLTOBuffer *Buffer)
 // This is what we used to parse upstream bitcode for actual ThinLTO
 // processing.  We'll call this once per module optimized through ThinLTO, and
 // it'll be called concurrently on many threads.
+extern "C" LLVMModuleRef
+LLVMCairoParseBitcodeForLTO(LLVMContextRef Context,
+                           const char *data,
+                           size_t len,
+                           const char *identifier,
+                           size_t idLen)
+{
+  StringRef Data(data, len);
+  MemoryBufferRef Buffer{Data, StringRef(identifier, idLen)};
+  unwrap(Context)->enableDebugTypeODRUniquing();
+  Expected<std::unique_ptr<Module>> SrcOrError =
+      parseBitcodeFile(Buffer, *unwrap(Context));
+  if (!SrcOrError)
+  {
+    LLVMCairoSetLastError(toString(SrcOrError.takeError()).c_str());
+    return nullptr;
+  }
+  return wrap(std::move(*SrcOrError).release());
+}
+
+// Rewrite all `DICompileUnit` pointers to the `DICompileUnit` specified. See
+// the comment in `back/lto.rs` for why this exists.
