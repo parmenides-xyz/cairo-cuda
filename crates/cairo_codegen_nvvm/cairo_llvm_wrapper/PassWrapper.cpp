@@ -1510,3 +1510,12 @@ LLVMCairoPrepareThinLTOResolveWeak(const LLVMCairoThinLTOData *Data, LLVMModuleR
   return true;
 }
 
+extern "C" bool
+LLVMCairoPrepareThinLTOInternalize(const LLVMCairoThinLTOData *Data, LLVMModuleRef M)
+{
+  Module &Mod = *unwrap(M);
+  const auto &DefinedGlobals = Data->ModuleToDefinedGVSummaries.lookup(Mod.getModuleIdentifier());
+  thinLTOInternalizeModule(Mod, DefinedGlobals);
+  return true;
+}
+
