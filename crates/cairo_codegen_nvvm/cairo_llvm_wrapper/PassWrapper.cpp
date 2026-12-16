@@ -1128,3 +1128,28 @@ LLVMCairoPGOAvailable()
 // this.
 
 #if LLVM_VERSION_MAJOR >= 19
+extern "C" bool
+LLVMCairoWriteThinBitcodeToFile(LLVMPassManagerRef PMR,
+                               LLVMModuleRef M,
+                               const char *BcFile,
+                               size_t BcFileLen)
+{
+  (void)PMR;
+  (void)M;
+  (void)BcFile;
+  (void)BcFileLen;
+  LLVMCairoSetLastError("ThinLTO bitcode writing is not implemented for LLVM 21 yet");
+  return false;
+}
+
+struct LLVMCairoThinLTOData
+{
+};
+
+struct LLVMCairoThinLTOModule
+{
+  const char *identifier;
+  const char *data;
+  size_t len;
+};
+
