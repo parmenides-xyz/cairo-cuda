@@ -1776,3 +1776,15 @@ LLVMCairoThinLTOBufferFree(LLVMCairoThinLTOBuffer *Buffer)
   report_fatal_error("ThinLTO not available");
 }
 
+extern "C" const void *
+LLVMCairoThinLTOBufferPtr(const LLVMCairoThinLTOBuffer *Buffer)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
+extern "C" size_t
+LLVMCairoThinLTOBufferLen(const LLVMCairoThinLTOBuffer *Buffer)
+{
+  report_fatal_error("ThinLTO not available");
+}
+
