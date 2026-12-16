@@ -2230,3 +2230,14 @@ LLVMBuildExactUDiv(LLVMBuilderRef B, LLVMValueRef LHS,
 #endif
 
 #if LLVM_VERSION_GE(6, 0)
+extern "C" LLVMValueRef
+LLVMCairoBuildMinNum(LLVMBuilderRef B, LLVMValueRef LHS, LLVMValueRef RHS)
+{
+  return wrap(unwrap(B)->CreateMinNum(unwrap(LHS), unwrap(RHS)));
+}
+extern "C" LLVMValueRef
+LLVMCairoBuildMaxNum(LLVMBuilderRef B, LLVMValueRef LHS, LLVMValueRef RHS)
+{
+  return wrap(unwrap(B)->CreateMaxNum(unwrap(LHS), unwrap(RHS)));
+}
+#else
