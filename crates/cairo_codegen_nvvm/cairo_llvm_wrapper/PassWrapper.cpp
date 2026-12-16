@@ -493,3 +493,14 @@ extern "C" void LLVMCairoPrintTargetFeatures(LLVMTargetMachineRef TM)
 
 #else
 
+extern "C" void LLVMCairoPrintTargetCPUs(LLVMTargetMachineRef)
+{
+  printf("Target CPU help is not supported by this LLVM version.\n\n");
+}
+
+extern "C" void LLVMCairoPrintTargetFeatures(LLVMTargetMachineRef)
+{
+  printf("Target features help is not supported by this LLVM version.\n\n");
+}
+#endif
+
