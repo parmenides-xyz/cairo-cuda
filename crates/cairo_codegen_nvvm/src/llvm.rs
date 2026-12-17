@@ -901,3 +901,5 @@ unsafe extern "C" {
     // dont trace these functions or cargo will error, see init.rs
     pub(crate) fn LLVMStartMultithreaded() -> Bool;
     pub(crate) fn LLVMInitializeNVPTXTargetInfo();
+    pub(crate) fn LLVMInitializeNVPTXTarget();
+    pub(crate) fn LLVMInitializeNVPTXTargetMC();
