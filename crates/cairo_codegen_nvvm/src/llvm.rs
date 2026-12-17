@@ -1291,3 +1291,14 @@ unsafe extern "C" {
         M: &Module,
         DisableSimplifyLibCalls: bool,
     );
+
+    pub(crate) fn LLVMCairoConfigurePassManagerBuilder(
+        PMB: &PassManagerBuilder,
+        OptLevel: CodeGenOptLevel,
+        MergeFunctions: bool,
+        SLPVectorize: bool,
+        LoopVectorize: bool,
+        PrepareForThinLTO: bool,
+        PGOGenPath: *const c_char,
+        PGOUsePath: *const c_char,
+    );
