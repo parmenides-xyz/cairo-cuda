@@ -1355,3 +1355,9 @@ unsafe extern "C" {
     pub(crate) fn LLVMAddAnalysisPasses<'a>(T: &'a TargetMachine, PM: &PassManager<'a>);
 
     pub(crate) fn LLVMPassManagerBuilderCreate() -> &'static mut PassManagerBuilder;
+    pub(crate) fn LLVMPassManagerBuilderDispose(PMB: &'static mut PassManagerBuilder);
+    pub(crate) fn LLVMPassManagerBuilderSetSizeLevel(PMB: &PassManagerBuilder, Value: Bool);
+    pub(crate) fn LLVMPassManagerBuilderSetDisableUnrollLoops(
+        PMB: &PassManagerBuilder,
+        Value: Bool,
+    );
