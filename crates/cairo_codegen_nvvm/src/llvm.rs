@@ -944,3 +944,9 @@ unsafe extern "C" {
     pub(crate) fn LLVMIsASelectInst(Val: &Value) -> Option<&Value>;
     pub(crate) fn LLVMCairoGetFunctionType(V: &Value) -> &Type;
     pub(crate) fn LLVMLinkModules2(Dest: &Module, Src: &Module) -> Bool;
+    pub(crate) fn LLVMParseIRInContext<'ll, 'a, 'b>(
+        ContextRef: &'ll Context,
+        MemBuf: &'a MemoryBuffer,
+        OutM: *mut &'b Module,
+        OutMessage: *mut *mut c_char,
+    ) -> Bool;
