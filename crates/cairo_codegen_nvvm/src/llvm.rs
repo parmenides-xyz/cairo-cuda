@@ -295,3 +295,304 @@ pub(crate) enum IntPredicate {
 }
 
 impl IntPredicate {
+    pub fn from_generic(intpre: CmpiPredicate) -> Self {
+        match intpre {
+            CmpiPredicate::Eq => IntPredicate::IntEQ,
+            CmpiPredicate::Ne => IntPredicate::IntNE,
+            CmpiPredicate::Ugt => IntPredicate::IntUGT,
+            CmpiPredicate::Uge => IntPredicate::IntUGE,
+            CmpiPredicate::Ult => IntPredicate::IntULT,
+            CmpiPredicate::Ule => IntPredicate::IntULE,
+            CmpiPredicate::Sgt => IntPredicate::IntSGT,
+            CmpiPredicate::Sge => IntPredicate::IntSGE,
+            CmpiPredicate::Slt => IntPredicate::IntSLT,
+            CmpiPredicate::Sle => IntPredicate::IntSLE,
+        }
+    }
+}
+
+/// LLVMTypeKind
+#[allow(dead_code)]
+#[derive(Copy, Clone, PartialEq, Debug)]
+#[repr(C)]
+pub(crate) enum TypeKind {
+    Void = 0,
+    Half = 1,
+    Float = 2,
+    Double = 3,
+    X86_FP80 = 4,
+    FP128 = 5,
+    PPC_FP128 = 6,
+    Label = 7,
+    Integer = 8,
+    Function = 9,
+    Struct = 10,
+    Array = 11,
+    Pointer = 12,
+    Vector = 13,
+    Metadata = 14,
+    Token = 16,
+    ScalableVector = 17,
+    BFloat = 18,
+}
+
+/// LLVMMetadataType
+#[derive(Copy, Clone)]
+#[repr(C)]
+pub(crate) enum MetadataType {
+    MD_range = 4,
+    MD_invariant_load = 6,
+    MD_nontemporal = 9,
+    MD_nonnull = 11,
+}
+
+/// LLVMCairoAsmDialect
+#[derive(Copy, Clone)]
+#[repr(C)]
+pub enum AsmDialect {
+    Other,
+    Att,
+    Intel,
+}
+
+// impl AsmDialect {
+//     pub fn from_generic(asm: rustc_ast::LlvmAsmDialect) -> Self {
+//         match asm {
+//             rustc_ast::LlvmAsmDialect::Att => AsmDialect::Att,
+//             rustc_ast::LlvmAsmDialect::Intel => AsmDialect::Intel,
+//         }
+//     }
+// }
+
+/// LLVMCairoDiagnosticKind
+#[derive(Copy, Clone)]
+#[repr(C)]
+#[allow(dead_code)] // Variants constructed by C++.
+pub(crate) enum DiagnosticKind {
+    Other,
+    InlineAsm,
+    StackSize,
+    DebugMetadataVersion,
+    SampleProfile,
+    OptimizationRemark,
+    OptimizationRemarkMissed,
+    OptimizationRemarkAnalysis,
+    OptimizationRemarkAnalysisFPCommute,
+    OptimizationRemarkAnalysisAliasing,
+    OptimizationRemarkOther,
+    OptimizationFailure,
+    PGOProfile,
+    Linker,
+    Unsupported,
+}
+
+/// LLVMCairoDiagnosticLevel
+#[derive(Copy, Clone)]
+#[repr(C)]
+#[allow(dead_code)] // Variants constructed by C++.
+pub(crate) enum DiagnosticLevel {
+    Error,
+    Warning,
+    Note,
+    Remark,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum LLVMVerifierFailureAction {
+    /// Print to stderr and abort the process.
+    LLVMAbortProcessAction = 0,
+    /// Print to stderr and return 1.
+    LLVMPrintMessageAction = 1,
+    /// Return 1 and print nothing.
+    LLVMReturnStatusAction = 2,
+}
+
+/// LLVMCairoPassKind
+#[derive(Copy, Clone, PartialEq, Debug)]
+#[repr(C)]
+#[allow(dead_code)] // Variants constructed by C++.
+pub(crate) enum PassKind {
+    Other,
+    Function,
+    Module,
+}
+
+// LLVMCairoThinLTOData
+unsafe extern "C" {
+    pub(crate) type ThinLTOData;
+}
+
+unsafe impl Send for ThinLTOData {}
+
+// LLVMCairoThinLTOBuffer
+unsafe extern "C" {
+    pub(crate) type ThinLTOBuffer;
+}
+
+unsafe impl Send for ThinLTOBuffer {}
+
+/// LLVMCairoThinLTOModule
+#[repr(C)]
+pub(crate) struct ThinLTOModule {
+    pub identifier: *const c_char,
+    pub data: *const u8,
+    pub len: usize,
+}
+
+unsafe extern "C" {
+    type Opaque;
+}
+#[repr(C)]
+struct InvariantOpaque<'a> {
+    _marker: PhantomData<&'a mut &'a ()>,
+    _opaque: Opaque,
+}
+
+// Opaque pointer types
+unsafe extern "C" {
+    pub(crate) type Module;
+}
+unsafe extern "C" {
+    pub type Context;
+}
+
+unsafe impl Send for Context {}
+
+unsafe extern "C" {
+    pub(crate) type Type;
+}
+unsafe extern "C" {
+    pub(crate) type Value;
+}
+unsafe extern "C" {
+    pub(crate) type ConstantInt;
+}
+unsafe extern "C" {
+    pub type Metadata;
+}
+unsafe extern "C" {
+    pub(crate) type BasicBlock;
+}
+#[repr(C)]
+pub(crate) struct Builder<'a> {
+    _inv: InvariantOpaque<'a>,
+}
+#[repr(C)]
+pub(crate) struct OperandBundleDef<'a>(InvariantOpaque<'a>);
+
+unsafe extern "C" {
+    pub(crate) type ModuleBuffer;
+}
+
+unsafe impl Send for ModuleBuffer {}
+
+#[repr(C)]
+pub struct PassManager<'a>(InvariantOpaque<'a>);
+unsafe extern "C" {
+    pub type PassManagerBuilder;
+}
+unsafe extern "C" {
+    pub type Pass;
+}
+unsafe extern "C" {
+    pub type TargetMachine;
+}
+unsafe extern "C" {
+    pub(crate) type MemoryBuffer;
+}
+
+/// LLVMCairoChecksumKind
+#[derive(Copy, Clone)]
+#[repr(C)]
+pub enum ChecksumKind {
+    None,
+    MD5,
+    SHA1,
+}
+
+pub mod debuginfo {
+    use super::{InvariantOpaque, Metadata};
+    use bitflags::bitflags;
+
+    #[repr(C)]
+    pub(crate) struct DIBuilder<'a>(InvariantOpaque<'a>);
+
+    pub type DIDescriptor = Metadata;
+    pub type DIScope = DIDescriptor;
+    pub type DILocation = DIDescriptor;
+    pub type DIFile = DIScope;
+    pub type DILexicalBlock = DIScope;
+    pub type DISubprogram = DIScope;
+    pub type DINameSpace = DIScope;
+    pub type DIType = DIDescriptor;
+    pub type DIBasicType = DIType;
+    pub type DIDerivedType = DIType;
+    pub type DICompositeType = DIDerivedType;
+    pub type DIVariable = DIDescriptor;
+    pub type DIGlobalVariable = DIDescriptor;
+    pub type DIArray = DIDescriptor;
+    pub type DISubrange = DIDescriptor;
+    pub type DIEnumerator = DIDescriptor;
+    pub type DITemplateTypeParameter = DIDescriptor;
+
+    bitflags! {
+        /// Must match the layout of `LLVMDIFlags` in the LLVM-C API.
+        ///
+        /// Each value declared here must also be covered by the static
+        /// assertions in `RustWrapper.cpp` used by `fromRust(LLVMDIFlags)`.
+        #[repr(C)]
+        #[derive(Clone, Copy, Default)]
+        pub struct DIFlags: u32 {
+            const FlagZero                = 0;
+            const FlagPrivate             = 1;
+            const FlagProtected           = 2;
+            const FlagPublic              = 3;
+            const FlagFwdDecl             = (1 << 2);
+            const FlagAppleBlock          = (1 << 3);
+            const FlagBlockByrefStruct    = (1 << 4);
+            const FlagVirtual             = (1 << 5);
+            const FlagArtificial          = (1 << 6);
+            const FlagExplicit            = (1 << 7);
+            const FlagPrototyped          = (1 << 8);
+            const FlagObjcClassComplete   = (1 << 9);
+            const FlagObjectPointer       = (1 << 10);
+            const FlagVector              = (1 << 11);
+            const FlagStaticMember        = (1 << 12);
+            const FlagLValueReference     = (1 << 13);
+            const FlagRValueReference     = (1 << 14);
+            const FlagExternalTypeRef     = (1 << 15);
+            const FlagIntroducedVirtual   = (1 << 18);
+            const FlagBitField            = (1 << 19);
+            const FlagNoReturn            = (1 << 20);
+            const FlagMainSubprogram      = (1 << 21);
+        }
+    }
+
+    /// LLVMCairoDebugEmissionKind
+    #[derive(Copy, Clone)]
+    #[repr(C)]
+    pub enum DebugEmissionKind {
+        NoDebug,
+        FullDebug,
+        LineTablesOnly,
+    }
+}
+
+// Keep the LLVM-version-specific symbol shims behind a small Rust helper
+// surface so callers do not have to care which ABI details the C++ layer is
+// preserving for us.
+pub(crate) struct DICompileUnitOptions<'a> {
+    pub lang: c_uint,
+    pub file: &'a DIFile,
+    pub producer: *const c_char,
+    pub producer_len: size_t,
+    pub is_optimized: bool,
+    pub flags: *const c_char,
+    pub runtime_ver: c_uint,
+    pub split_name: *const c_char,
+    pub split_name_len: size_t,
+    pub emission_kind: DebugEmissionKind,
+    pub dwo_id: u64,
+    pub split_debug_inlining: bool,
+}
