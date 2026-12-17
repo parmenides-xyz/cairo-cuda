@@ -933,3 +933,11 @@ unsafe extern "C" {
     pub(crate) fn LLVMGetMDNodeNumOperands(V: &Value) -> c_uint;
     pub(crate) fn LLVMGetFirstFunction(M: &Module) -> Option<&Value>;
     pub(crate) fn LLVMGetNextFunction(Fn: &Value) -> Option<&Value>;
+    pub(crate) fn LLVMAddGlobalInAddressSpace<'a>(
+        M: &'a Module,
+        Ty: &'a Type,
+        Name: *const c_char,
+        AddressSpace: c_uint,
+    ) -> &'a Value;
+    pub(crate) fn LLVMGetOperand(Val: &Value, Index: c_uint) -> &Value;
+    pub(crate) fn LLVMIsABitCastInst(Val: &Value) -> Option<&Value>;
