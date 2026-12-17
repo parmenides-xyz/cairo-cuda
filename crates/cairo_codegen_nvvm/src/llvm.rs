@@ -919,3 +919,12 @@ unsafe extern "C" {
         Name: *const c_char,
     ) -> &'a Value;
     #[link_name = "LLVMCairoGetOrInsertGlobal"]
+    fn __LLVMCairoGetOrInsertGlobal<'a>(
+        M: &'a Module,
+        Name: *const c_char,
+        NameLen: usize,
+        T: &'a Type,
+        AddressSpace: c_uint,
+    ) -> &'a Value;
+    pub(crate) fn LLVMAddGlobalDCEPass(PM: &mut PassManager);
+    pub(crate) fn LLVMGetNamedMetadataOperands(M: &Module, name: *const c_char, Dest: *mut &Value);
