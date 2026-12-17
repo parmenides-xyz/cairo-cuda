@@ -870,3 +870,13 @@ pub(crate) unsafe fn create_target_machine(
 
 unsafe extern "C" {
     #[link_name = "LLVMCairoBuildCall"]
+    pub(crate) fn __LLVMCairoBuildCall<'a>(
+        B: &Builder<'a>,
+        Fn: &'a Value,
+        Args: *const &'a Value,
+        NumArgs: c_uint,
+        Bundle: Option<&OperandBundleDef<'a>>,
+        Name: *const c_char,
+    ) -> &'a Value;
+
+    #[link_name = "LLVMCairoBuildCall2"]
