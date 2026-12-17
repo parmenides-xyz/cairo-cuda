@@ -1285,3 +1285,9 @@ unsafe extern "C" {
 
     pub(crate) fn LLVMCairoRunFunctionPassManager(PM: &PassManager, M: &Module);
     pub(crate) fn LLVMCairoAddAlwaysInlinePass(P: &PassManagerBuilder, AddLifetimes: bool);
+
+    pub(crate) fn LLVMCairoAddBuilderLibraryInfo(
+        PMB: &PassManagerBuilder,
+        M: &Module,
+        DisableSimplifyLibCalls: bool,
+    );
