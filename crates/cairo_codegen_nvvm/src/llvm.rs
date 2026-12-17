@@ -636,3 +636,41 @@ pub(crate) struct DIFunctionOptions<'a> {
     pub template_params: &'a DIArray,
     pub decl: Option<&'a DIDescriptor>,
 }
+
+pub(crate) unsafe fn di_builder_create_function<'a>(
+    builder: &DIBuilder<'a>,
+    options: DIFunctionOptions<'a>,
+) -> &'a DISubprogram {
+    unsafe {
+        LLVMCairoDIBuilderCreateFunction(
+            builder,
+            options.scope,
+            options.name,
+            options.linkage_name,
+            options.file,
+            options.line_no,
+            options.ty,
+            options.is_local_to_unit,
+            options.is_definition,
+            options.scope_line,
+            options.flags,
+            options.is_optimized,
+            options.maybe_fn,
+            options.template_params,
+            options.decl,
+        )
+    }
+}
+
+pub(crate) struct DIVariableOptions<'a> {
+    pub tag: c_uint,
+    pub scope: &'a DIDescriptor,
+    pub name: *const c_char,
+    pub file: &'a DIFile,
+    pub line_no: c_uint,
+    pub ty: &'a DIType,
+    pub always_preserve: bool,
+    pub flags: DIFlags,
+    pub arg_no: c_uint,
+    pub align_in_bits: u32,
+}
