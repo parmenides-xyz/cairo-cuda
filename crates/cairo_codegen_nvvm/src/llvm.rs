@@ -1251,3 +1251,10 @@ unsafe extern "C" {
         NameLen: size_t,
         Ty: &'a DIType,
     ) -> &'a DITemplateTypeParameter;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateNameSpace<'a>(
+        Builder: &DIBuilder<'a>,
+        Scope: Option<&'a DIScope>,
+        Name: *const c_char,
+        NameLen: size_t,
+    ) -> &'a DINameSpace;
