@@ -997,3 +997,16 @@ unsafe extern "C" {
         DWOId: u64,
         SplitDebugInlining: bool,
     ) -> &'a DIDescriptor;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateFile<'a>(
+        Builder: &DIBuilder<'a>,
+        Filename: *const c_char,
+        FileNameLen: size_t,
+        Directory: *const c_char,
+        DirectoryLen: size_t,
+        CSKind: ChecksumKind,
+        Checksum: *const c_char,
+        ChecksomLen: size_t,
+        Source: *const c_char,
+        SourceLen: size_t,
+    ) -> &'a DIFile;
