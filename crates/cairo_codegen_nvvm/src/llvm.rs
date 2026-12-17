@@ -737,3 +737,13 @@ pub(crate) unsafe fn LLVMCairoGetOrInsertGlobal<'a>(
 ) -> &'a Value {
     unsafe { get_or_insert_global(M, Name, NameLen, T, AddressSpace) }
 }
+
+pub(crate) unsafe fn build_call<'a>(
+    B: &Builder<'a>,
+    Fn: &'a Value,
+    Args: *const &'a Value,
+    NumArgs: c_uint,
+    Bundle: Option<&OperandBundleDef<'a>>,
+) -> &'a Value {
+    unsafe { __LLVMCairoBuildCall(B, Fn, Args, NumArgs, Bundle, unnamed()) }
+}
