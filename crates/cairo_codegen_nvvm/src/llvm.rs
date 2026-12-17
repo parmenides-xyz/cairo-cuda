@@ -757,3 +757,14 @@ pub(crate) unsafe fn LLVMCairoBuildCall<'a>(
 ) -> &'a Value {
     unsafe { build_call(B, Fn, Args, NumArgs, Bundle) }
 }
+
+pub(crate) unsafe fn build_call2<'a>(
+    B: &Builder<'a>,
+    FnTy: &'a Type,
+    Fn: &'a Value,
+    Args: *const &'a Value,
+    NumArgs: c_uint,
+    Bundle: Option<&OperandBundleDef<'a>>,
+) -> &'a Value {
+    unsafe { __LLVMCairoBuildCall2(B, FnTy, Fn, Args, NumArgs, Bundle, unnamed()) }
+}
