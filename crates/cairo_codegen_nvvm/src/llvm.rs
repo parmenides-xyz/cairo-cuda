@@ -981,3 +981,19 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoDIBuilderDispose<'a>(Builder: &'a mut DIBuilder<'a>);
 
     pub(crate) fn LLVMCairoDIBuilderFinalize<'a>(Builder: &DIBuilder<'a>);
+
+    pub fn LLVMCairoDIBuilderCreateCompileUnit<'a>(
+        Builder: &DIBuilder<'a>,
+        Lang: c_uint,
+        File: &'a DIFile,
+        Producer: *const c_char,
+        ProducerLen: size_t,
+        isOptimized: bool,
+        Flags: *const c_char,
+        RuntimeVer: c_uint,
+        SplitName: *const c_char,
+        SplitNameLen: size_t,
+        kind: DebugEmissionKind,
+        DWOId: u64,
+        SplitDebugInlining: bool,
+    ) -> &'a DIDescriptor;
