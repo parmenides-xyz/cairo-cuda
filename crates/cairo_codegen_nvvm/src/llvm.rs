@@ -708,3 +708,12 @@ pub(crate) unsafe fn get_or_insert_function<'a>(
         __LLVMCairoGetOrInsertFunction(M, cstring.as_ptr(), FunctionTy)
     }
 }
+
+pub(crate) unsafe fn LLVMCairoGetOrInsertFunction<'a>(
+    M: &'a Module,
+    Name: *const c_char,
+    NameLen: usize,
+    FunctionTy: &'a Type,
+) -> &'a Value {
+    unsafe { get_or_insert_function(M, Name, NameLen, FunctionTy) }
+}
