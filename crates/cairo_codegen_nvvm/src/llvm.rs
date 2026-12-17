@@ -1166,3 +1166,9 @@ unsafe extern "C" {
         Ty: &'a DIType,
         Subscripts: &'a DIArray,
     ) -> &'a DIType;
+
+    pub(crate) fn LLVMCairoDIBuilderGetOrCreateSubrange<'a>(
+        Builder: &DIBuilder<'a>,
+        Lo: i64,
+        Count: i64,
+    ) -> &'a DISubrange;
