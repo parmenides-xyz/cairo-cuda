@@ -1041,3 +1041,13 @@ unsafe extern "C" {
         SizeInBits: u64,
         Encoding: c_uint,
     ) -> &'a DIBasicType;
+
+    pub fn LLVMCairoDIBuilderCreateTypedef<'a>(
+        Builder: &DIBuilder<'a>,
+        Type: &'a DIBasicType,
+        Name: *const c_char,
+        NameLen: size_t,
+        File: &'a DIFile,
+        LineNo: c_uint,
+        Scope: Option<&'a DIScope>,
+    ) -> &'a DIDerivedType;
