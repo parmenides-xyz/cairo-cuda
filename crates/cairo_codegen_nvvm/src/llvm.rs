@@ -596,3 +596,43 @@ pub(crate) struct DICompileUnitOptions<'a> {
     pub dwo_id: u64,
     pub split_debug_inlining: bool,
 }
+
+pub(crate) unsafe fn di_builder_create_compile_unit<'a>(
+    builder: &DIBuilder<'a>,
+    options: DICompileUnitOptions<'a>,
+) -> &'a DIDescriptor {
+    unsafe {
+        LLVMCairoDIBuilderCreateCompileUnit(
+            builder,
+            options.lang,
+            options.file,
+            options.producer,
+            options.producer_len,
+            options.is_optimized,
+            options.flags,
+            options.runtime_ver,
+            options.split_name,
+            options.split_name_len,
+            options.emission_kind,
+            options.dwo_id,
+            options.split_debug_inlining,
+        )
+    }
+}
+
+pub(crate) struct DIFunctionOptions<'a> {
+    pub scope: &'a DIDescriptor,
+    pub name: *const c_char,
+    pub linkage_name: *const c_char,
+    pub file: &'a DIFile,
+    pub line_no: c_uint,
+    pub ty: &'a DIType,
+    pub is_local_to_unit: bool,
+    pub is_definition: bool,
+    pub scope_line: c_uint,
+    pub flags: DIFlags,
+    pub is_optimized: bool,
+    pub maybe_fn: Option<&'a Value>,
+    pub template_params: &'a DIArray,
+    pub decl: Option<&'a DIDescriptor>,
+}
