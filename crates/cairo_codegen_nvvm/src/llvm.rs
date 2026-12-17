@@ -1172,3 +1172,9 @@ unsafe extern "C" {
         Lo: i64,
         Count: i64,
     ) -> &'a DISubrange;
+
+    pub(crate) fn LLVMCairoDIBuilderGetOrCreateArray<'a>(
+        Builder: &DIBuilder<'a>,
+        Ptr: *const Option<&'a DIDescriptor>,
+        Count: c_uint,
+    ) -> &'a DIArray;
