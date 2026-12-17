@@ -1258,3 +1258,10 @@ unsafe extern "C" {
         Name: *const c_char,
         NameLen: size_t,
     ) -> &'a DINameSpace;
+
+    pub(crate) fn LLVMCairoDICompositeTypeReplaceArrays<'a>(
+        Builder: &DIBuilder<'a>,
+        CompositeType: &'a DIType,
+        Elements: Option<&'a DIArray>,
+        Params: Option<&'a DIArray>,
+    );
