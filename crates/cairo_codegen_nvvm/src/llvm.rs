@@ -695,3 +695,16 @@ pub(crate) unsafe fn di_builder_create_variable<'a>(
         )
     }
 }
+
+pub(crate) unsafe fn get_or_insert_function<'a>(
+    M: &'a Module,
+    Name: *const c_char,
+    NameLen: usize,
+    FunctionTy: &'a Type,
+) -> &'a Value {
+    unsafe {
+        let str = std::str::from_utf8_unchecked(std::slice::from_raw_parts(Name.cast(), NameLen));
+        let cstring = CString::new(str).expect("str with nul");
+        __LLVMCairoGetOrInsertFunction(M, cstring.as_ptr(), FunctionTy)
+    }
+}
