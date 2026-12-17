@@ -727,3 +727,13 @@ pub(crate) unsafe fn get_or_insert_global<'a>(
 ) -> &'a Value {
     unsafe { __LLVMCairoGetOrInsertGlobal(M, Name, NameLen, T, AddressSpace) }
 }
+
+pub(crate) unsafe fn LLVMCairoGetOrInsertGlobal<'a>(
+    M: &'a Module,
+    Name: *const c_char,
+    NameLen: usize,
+    T: &'a Type,
+    AddressSpace: c_uint,
+) -> &'a Value {
+    unsafe { get_or_insert_global(M, Name, NameLen, T, AddressSpace) }
+}
