@@ -1051,3 +1051,11 @@ unsafe extern "C" {
         LineNo: c_uint,
         Scope: Option<&'a DIScope>,
     ) -> &'a DIDerivedType;
+
+    pub(crate) fn LLVMCairoDIBuilderCreatePointerType<'a>(
+        Builder: &DIBuilder<'a>,
+        PointeeTy: &'a DIType,
+        SizeInBits: u64,
+        AlignInBits: u32,
+        Name: *const c_char,
+    ) -> &'a DIDerivedType;
