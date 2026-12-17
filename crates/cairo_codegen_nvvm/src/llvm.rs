@@ -1278,3 +1278,10 @@ unsafe extern "C" {
         Scope: &'a DIScope,
         InlinedAt: Option<&'a Metadata>,
     ) -> &'a DILocation;
+    pub(crate) fn LLVMCairoDILocationCloneWithBaseDiscriminator<'a>(
+        Location: &'a DILocation,
+        BD: c_uint,
+    ) -> Option<&'a DILocation>;
+
+    pub(crate) fn LLVMCairoRunFunctionPassManager(PM: &PassManager, M: &Module);
+    pub(crate) fn LLVMCairoAddAlwaysInlinePass(P: &PassManagerBuilder, AddLifetimes: bool);
