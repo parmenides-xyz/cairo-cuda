@@ -1331,3 +1331,9 @@ unsafe extern "C" {
         Pass: *const c_char,
         PassNameLen: size_t,
     ) -> Option<&'static mut Pass>;
+    pub(crate) fn LLVMCairoAddPass<'a>(PM: &'a PassManager, Pass: &'static mut Pass);
+
+    /// Writes a module to the specified path. Returns 0 on success.
+    pub(crate) fn LLVMWriteBitcodeToFile(M: &Module, Path: *const c_char) -> c_int;
+
+    /// Creates a pass manager.
