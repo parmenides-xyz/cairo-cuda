@@ -1388,3 +1388,6 @@ unsafe extern "C" {
     // functions that cg_llvm doesnt use but we do. mostly for int_replace.
     pub(crate) fn LLVMGetReturnType(FunctionTy: &Type) -> &Type;
     pub(crate) fn LLVMGetParams(Fn: &Value, Params: *mut &Value);
+    pub(crate) fn LLVMGetEntryBasicBlock(Fn: &Value) -> &BasicBlock;
+    pub(crate) fn LLVMGetNamedFunction(M: &Module, Name: *const c_char) -> Option<&Value>;
+    pub(crate) fn LLVMCairoGetFunctionReturnType(V: &Value) -> &Type;
