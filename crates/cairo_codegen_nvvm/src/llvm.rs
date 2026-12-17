@@ -1351,3 +1351,7 @@ unsafe extern "C" {
     pub(crate) fn LLVMRunPassManager<'a>(PM: &PassManager<'a>, M: &'a Module) -> Bool;
 
     pub(crate) fn LLVMTimeTraceProfilerFinish(FileName: *const c_char);
+
+    pub(crate) fn LLVMAddAnalysisPasses<'a>(T: &'a TargetMachine, PM: &PassManager<'a>);
+
+    pub(crate) fn LLVMPassManagerBuilderCreate() -> &'static mut PassManagerBuilder;
