@@ -950,3 +950,12 @@ unsafe extern "C" {
         OutM: *mut &'b Module,
         OutMessage: *mut *mut c_char,
     ) -> Bool;
+    pub(crate) fn LLVMCreateMemoryBufferWithMemoryRange<'a>(
+        InputData: *const c_char,
+        InputDataLength: usize,
+        BufferName: *const c_char,
+        RequiresNullTerminator: Bool,
+    ) -> &'a mut MemoryBuffer;
+    pub(crate) fn LLVMDisposeMemoryBuffer<'a>(MemBuf: &'a mut MemoryBuffer);
+
+    pub(crate) fn LLVMGetCurrentDebugLocation<'a>(Builder: &Builder<'a>) -> Option<&'a Value>;
