@@ -674,3 +674,24 @@ pub(crate) struct DIVariableOptions<'a> {
     pub arg_no: c_uint,
     pub align_in_bits: u32,
 }
+
+pub(crate) unsafe fn di_builder_create_variable<'a>(
+    builder: &DIBuilder<'a>,
+    options: DIVariableOptions<'a>,
+) -> &'a DIVariable {
+    unsafe {
+        LLVMCairoDIBuilderCreateVariable(
+            builder,
+            options.tag,
+            options.scope,
+            options.name,
+            options.file,
+            options.line_no,
+            options.ty,
+            options.always_preserve,
+            options.flags,
+            options.arg_no,
+            options.align_in_bits,
+        )
+    }
+}
