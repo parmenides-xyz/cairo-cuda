@@ -1225,3 +1225,19 @@ unsafe extern "C" {
         UniqueId: *const c_char,
         UniqueIdLen: size_t,
     ) -> &'a DIType;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateVariantPart<'a>(
+        Builder: &DIBuilder<'a>,
+        Scope: &'a DIScope,
+        Name: *const c_char,
+        NameLen: size_t,
+        File: &'a DIFile,
+        LineNo: c_uint,
+        SizeInBits: u64,
+        AlignInBits: u32,
+        Flags: DIFlags,
+        Discriminator: Option<&'a DIDerivedType>,
+        Elements: &'a DIArray,
+        UniqueId: *const c_char,
+        UniqueIdLen: size_t,
+    ) -> &'a DIDerivedType;
