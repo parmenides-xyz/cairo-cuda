@@ -1361,3 +1361,11 @@ unsafe extern "C" {
         PMB: &PassManagerBuilder,
         Value: Bool,
     );
+    pub(crate) fn LLVMPassManagerBuilderUseInlinerWithThreshold(
+        PMB: &PassManagerBuilder,
+        threshold: c_uint,
+    );
+    pub(crate) fn LLVMPassManagerBuilderPopulateModulePassManager(
+        PMB: &PassManagerBuilder,
+        PM: &PassManager<'_>,
+    );
