@@ -842,3 +842,31 @@ pub(crate) struct TargetMachineConfig<'a> {
     pub trap_unreachable: bool,
     pub singlethread: bool,
 }
+
+pub(crate) unsafe fn create_target_machine(
+    config: &TargetMachineConfig<'_>,
+) -> Option<&'static mut TargetMachine> {
+    let cpu = config.cpu.unwrap_or("");
+    unsafe {
+        LLVMCairoCreateTargetMachine(
+            config.triple.as_c_char_ptr(),
+            config.triple.len(),
+            cpu.as_c_char_ptr(),
+            cpu.len(),
+            config.features.as_c_char_ptr(),
+            config.features.len(),
+            config.code_model,
+            config.reloc_mode,
+            config.opt_level,
+            config.use_soft_fp,
+            config.position_independent_executable,
+            config.function_sections,
+            config.data_sections,
+            config.trap_unreachable,
+            config.singlethread,
+        )
+    }
+}
+
+unsafe extern "C" {
+    #[link_name = "LLVMCairoBuildCall"]
