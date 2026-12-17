@@ -165,3 +165,26 @@ pub fn last_error() -> Option<String> {
         }
     }
 }
+
+pub(crate) fn verify_module(module: &Module) -> Result<(), String> {
+    unsafe {
+        let mut message = ptr::null_mut();
+        let failed = LLVMVerifyModule(
+            module,
+            LLVMVerifierFailureAction::LLVMReturnStatusAction,
+            &mut message,
+        );
+        if failed == False {
+            return Ok(());
+        }
+
+        let err = if message.is_null() {
+            "LLVM module verification failed".to_string()
+        } else {
+            let err = CStr::from_ptr(message).to_string_lossy().into_owned();
+            LLVMDisposeMessage(message);
+            err
+        };
+        Err(err)
+    }
+}
