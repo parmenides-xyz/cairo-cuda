@@ -1010,3 +1010,8 @@ unsafe extern "C" {
         Source: *const c_char,
         SourceLen: size_t,
     ) -> &'a DIFile;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateSubroutineType<'a>(
+        Builder: &DIBuilder<'a>,
+        ParameterTypes: &'a DIArray,
+    ) -> &'a DICompositeType;
