@@ -1188,3 +1188,11 @@ unsafe extern "C" {
         DL: &'a DILocation,
         InsertAtEnd: &'a BasicBlock,
     ) -> &'a Value;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateEnumerator<'a>(
+        Builder: &DIBuilder<'a>,
+        Name: *const c_char,
+        NameLen: size_t,
+        Val: i64,
+        IsUnsigned: bool,
+    ) -> &'a DIEnumerator;
