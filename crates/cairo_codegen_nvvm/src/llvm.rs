@@ -1271,3 +1271,10 @@ unsafe extern "C" {
         CompositeType: &'a DIType,
         TypeArray: &'a DIArray,
     );
+
+    pub(crate) fn LLVMCairoDIBuilderCreateDebugLocation<'a>(
+        Line: c_uint,
+        Column: c_uint,
+        Scope: &'a DIScope,
+        InlinedAt: Option<&'a Metadata>,
+    ) -> &'a DILocation;
