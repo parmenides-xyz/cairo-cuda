@@ -880,3 +880,15 @@ unsafe extern "C" {
     ) -> &'a Value;
 
     #[link_name = "LLVMCairoBuildCall2"]
+    pub(crate) fn __LLVMCairoBuildCall2<'a>(
+        B: &Builder<'a>,
+        FnTy: &'a Type,
+        Fn: &'a Value,
+        Args: *const &'a Value,
+        NumArgs: c_uint,
+        Bundle: Option<&OperandBundleDef<'a>>,
+        Name: *const c_char,
+    ) -> &'a Value;
+
+    // see comment on function before this extern block
+    #[link_name = "LLVMCairoGetOrInsertFunction"]
