@@ -1345,3 +1345,9 @@ unsafe extern "C" {
     ) -> &'a mut PassManager<'a>;
 
     /// Disposes a pass manager.
+    pub(crate) fn LLVMDisposePassManager<'a>(PM: &'a mut PassManager<'a>);
+
+    /// Runs a pass manager on a module.
+    pub(crate) fn LLVMRunPassManager<'a>(PM: &PassManager<'a>, M: &'a Module) -> Bool;
+
+    pub(crate) fn LLVMTimeTraceProfilerFinish(FileName: *const c_char);
