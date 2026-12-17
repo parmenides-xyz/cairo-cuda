@@ -1158,3 +1158,11 @@ unsafe extern "C" {
         Ty: &'a DIType,
         Subscripts: &'a DIArray,
     ) -> &'a DIType;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateVectorType<'a>(
+        Builder: &DIBuilder<'a>,
+        Size: u64,
+        AlignInBits: u32,
+        Ty: &'a DIType,
+        Subscripts: &'a DIArray,
+    ) -> &'a DIType;
