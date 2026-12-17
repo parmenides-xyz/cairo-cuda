@@ -903,3 +903,5 @@ unsafe extern "C" {
     pub(crate) fn LLVMInitializeNVPTXTargetInfo();
     pub(crate) fn LLVMInitializeNVPTXTarget();
     pub(crate) fn LLVMInitializeNVPTXTargetMC();
+    pub(crate) fn LLVMInitializeNVPTXAsmPrinter();
+    pub(crate) fn LLVMInitializePasses();
