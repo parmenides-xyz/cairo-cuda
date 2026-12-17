@@ -1302,3 +1302,21 @@ unsafe extern "C" {
         PGOGenPath: *const c_char,
         PGOUsePath: *const c_char,
     );
+
+    pub(crate) fn LLVMCairoCreateTargetMachine<'a>(
+        Triple: *const c_char,
+        TripleLen: size_t,
+        CPU: *const c_char,
+        CPULen: size_t,
+        Features: *const c_char,
+        FeaturesLen: size_t,
+        Model: CodeModel,
+        Reloc: RelocMode,
+        Level: CodeGenOptLevel,
+        UseSoftFP: bool,
+        PositionIndependentExecutable: bool,
+        FunctionSections: bool,
+        DataSections: bool,
+        TrapUnreachable: bool,
+        Singlethread: bool,
+    ) -> Option<&'static mut TargetMachine>;
