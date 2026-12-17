@@ -1380,3 +1380,11 @@ unsafe extern "C" {
         Internalize: Bool,
         RunInliner: Bool,
     );
+    pub(crate) fn LLVMCairoPassManagerBuilderPopulateThinLTOPassManager(
+        PMB: &PassManagerBuilder,
+        PM: &PassManager<'_>,
+    );
+
+    // functions that cg_llvm doesnt use but we do. mostly for int_replace.
+    pub(crate) fn LLVMGetReturnType(FunctionTy: &Type) -> &Type;
+    pub(crate) fn LLVMGetParams(Fn: &Value, Params: *mut &Value);
