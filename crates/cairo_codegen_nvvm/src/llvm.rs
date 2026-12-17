@@ -975,3 +975,9 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoAddModuleFlag(M: &Module, name: *const c_char, value: u32);
 
     pub(crate) fn LLVMCairoMetadataAsValue<'a>(C: &'a Context, MD: &'a Metadata) -> &'a Value;
+
+    pub(crate) fn LLVMCairoDIBuilderCreate<'a>(M: &'a Module) -> &'a mut DIBuilder<'a>;
+
+    pub(crate) fn LLVMCairoDIBuilderDispose<'a>(Builder: &'a mut DIBuilder<'a>);
+
+    pub(crate) fn LLVMCairoDIBuilderFinalize<'a>(Builder: &DIBuilder<'a>);
