@@ -1114,3 +1114,9 @@ unsafe extern "C" {
         Line: c_uint,
         Col: c_uint,
     ) -> &'a DILexicalBlock;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateLexicalBlockFile<'a>(
+        Builder: &DIBuilder<'a>,
+        Scope: &'a DIScope,
+        File: &'a DIFile,
+    ) -> &'a DILexicalBlock;
