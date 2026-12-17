@@ -971,3 +971,7 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoDebugMetadataVersion() -> u32;
     pub(crate) fn LLVMCairoVersionMajor() -> u32;
     pub(crate) fn LLVMCairoVersionMinor() -> u32;
+
+    pub(crate) fn LLVMCairoAddModuleFlag(M: &Module, name: *const c_char, value: u32);
+
+    pub(crate) fn LLVMCairoMetadataAsValue<'a>(C: &'a Context, MD: &'a Metadata) -> &'a Value;
