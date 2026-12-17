@@ -1391,3 +1391,11 @@ unsafe extern "C" {
     pub(crate) fn LLVMGetEntryBasicBlock(Fn: &Value) -> &BasicBlock;
     pub(crate) fn LLVMGetNamedFunction(M: &Module, Name: *const c_char) -> Option<&Value>;
     pub(crate) fn LLVMCairoGetFunctionReturnType(V: &Value) -> &Type;
+
+    pub(crate) fn LLVMSetTarget(M: &Module, Triple: *const c_char);
+
+    // Create and destroy contexts.
+    pub(crate) fn LLVMCairoContextCreate(shouldDiscardNames: bool) -> &'static mut Context;
+    pub(crate) fn LLVMContextDispose(C: &'static mut Context);
+
+    // Create modules.
