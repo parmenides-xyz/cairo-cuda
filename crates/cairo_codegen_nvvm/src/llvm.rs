@@ -1196,3 +1196,16 @@ unsafe extern "C" {
         Val: i64,
         IsUnsigned: bool,
     ) -> &'a DIEnumerator;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateEnumerationType<'a>(
+        Builder: &DIBuilder<'a>,
+        Scope: &'a DIScope,
+        Name: *const c_char,
+        NameLen: size_t,
+        File: &'a DIFile,
+        LineNumber: c_uint,
+        SizeInBits: u64,
+        AlignInBits: u32,
+        Elements: &'a DIArray,
+        ClassType: &'a DIType,
+    ) -> &'a DIType;
