@@ -1399,3 +1399,9 @@ unsafe extern "C" {
     pub(crate) fn LLVMContextDispose(C: &'static mut Context);
 
     // Create modules.
+    pub(crate) fn LLVMModuleCreateWithNameInContext(
+        ModuleID: *const c_char,
+        C: &Context,
+    ) -> &Module;
+
+    pub(crate) fn LLVMSetDataLayout(M: &Module, Triple: *const c_char);
