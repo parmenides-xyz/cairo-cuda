@@ -1077,3 +1077,17 @@ unsafe extern "C" {
         UniqueId: *const c_char,
         UniqueIdLen: size_t,
     ) -> &'a DICompositeType;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateMemberType<'a>(
+        Builder: &DIBuilder<'a>,
+        Scope: &'a DIDescriptor,
+        Name: *const c_char,
+        NameLen: size_t,
+        File: &'a DIFile,
+        LineNo: c_uint,
+        SizeInBits: u64,
+        AlignInBits: u32,
+        OffsetInBits: u64,
+        Flags: DIFlags,
+        Ty: &'a DIType,
+    ) -> &'a DIDerivedType;
