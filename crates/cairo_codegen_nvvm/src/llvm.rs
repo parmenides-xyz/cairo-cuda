@@ -967,3 +967,7 @@ unsafe extern "C" {
         Name: *const c_char,
         SLen: c_uint,
     ) -> c_uint;
+
+    pub(crate) fn LLVMCairoDebugMetadataVersion() -> u32;
+    pub(crate) fn LLVMCairoVersionMajor() -> u32;
+    pub(crate) fn LLVMCairoVersionMinor() -> u32;
