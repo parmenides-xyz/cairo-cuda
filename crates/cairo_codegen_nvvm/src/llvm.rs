@@ -1337,3 +1337,11 @@ unsafe extern "C" {
     pub(crate) fn LLVMWriteBitcodeToFile(M: &Module, Path: *const c_char) -> c_int;
 
     /// Creates a pass manager.
+    pub(crate) fn LLVMCreatePassManager<'a>() -> &'a mut PassManager<'a>;
+
+    /// Creates a function-by-function pass manager
+    pub(crate) fn LLVMCreateFunctionPassManagerForModule<'a>(
+        M: &'a Module,
+    ) -> &'a mut PassManager<'a>;
+
+    /// Disposes a pass manager.
