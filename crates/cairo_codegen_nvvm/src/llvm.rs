@@ -941,3 +941,6 @@ unsafe extern "C" {
     ) -> &'a Value;
     pub(crate) fn LLVMGetOperand(Val: &Value, Index: c_uint) -> &Value;
     pub(crate) fn LLVMIsABitCastInst(Val: &Value) -> Option<&Value>;
+    pub(crate) fn LLVMIsASelectInst(Val: &Value) -> Option<&Value>;
+    pub(crate) fn LLVMCairoGetFunctionType(V: &Value) -> &Type;
+    pub(crate) fn LLVMLinkModules2(Dest: &Module, Src: &Module) -> Bool;
