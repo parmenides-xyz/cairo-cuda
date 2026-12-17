@@ -136,3 +136,12 @@ pub(crate) fn get_params(llfn: &Value) -> Vec<&Value> {
 }
 
 /// Safe wrapper for `LLVMGetValueName2` into a byte slice
+pub(crate) fn get_value_name(value: &Value) -> &[u8] {
+    unsafe {
+        let mut len = 0;
+        let data = LLVMGetValueName2(value, &mut len);
+        std::slice::from_raw_parts(data.cast(), len)
+    }
+}
+
+/// Safe wrapper for `LLVMSetValueName2` from a byte slice
