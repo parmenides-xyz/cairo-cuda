@@ -1405,3 +1405,8 @@ unsafe extern "C" {
     ) -> &Module;
 
     pub(crate) fn LLVMSetDataLayout(M: &Module, Triple: *const c_char);
+
+    pub(crate) fn LLVMCairoAppendModuleInlineAsm(M: &Module, Asm: *const c_char, AsmLen: size_t);
+
+    /// See llvm::LLVMTypeKind::getTypeID.
+    pub(crate) fn LLVMCairoGetTypeKind(Ty: &Type) -> TypeKind;
