@@ -1265,3 +1265,9 @@ unsafe extern "C" {
         Elements: Option<&'a DIArray>,
         Params: Option<&'a DIArray>,
     );
+
+    pub(crate) fn LLVMCairoDICompositeTypeSetTypeArray<'a>(
+        Builder: &DIBuilder<'a>,
+        CompositeType: &'a DIType,
+        TypeArray: &'a DIArray,
+    );
