@@ -905,3 +905,10 @@ unsafe extern "C" {
     pub(crate) fn LLVMInitializeNVPTXTargetMC();
     pub(crate) fn LLVMInitializeNVPTXAsmPrinter();
     pub(crate) fn LLVMInitializePasses();
+    pub(crate) fn LLVMCairoSetLLVMOptions(Argc: c_int, Argv: *const *const c_char);
+}
+
+// use cairo_codegen_nvvm_macros::trace_ffi_calls;
+// #[trace_ffi_calls]
+unsafe extern "C" {
+    pub(crate) fn LLVMGetPointerAddressSpace(PointerTy: &Type) -> c_uint;
