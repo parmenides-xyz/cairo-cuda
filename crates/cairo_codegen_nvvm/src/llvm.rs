@@ -1015,3 +1015,21 @@ unsafe extern "C" {
         Builder: &DIBuilder<'a>,
         ParameterTypes: &'a DIArray,
     ) -> &'a DICompositeType;
+
+    pub(crate) fn LLVMCairoDIBuilderCreateFunction<'a>(
+        Builder: &DIBuilder<'a>,
+        Scope: &'a DIDescriptor,
+        Name: *const c_char,
+        LinkageName: *const c_char,
+        File: &'a DIFile,
+        LineNo: c_uint,
+        Ty: &'a DIType,
+        isLocalToUnit: bool,
+        isDefinition: bool,
+        ScopeLine: c_uint,
+        Flags: DIFlags,
+        isOptimized: bool,
+        MaybeFn: Option<&'a Value>,
+        TParam: &'a DIArray,
+        Decl: Option<&'a DIDescriptor>,
+    ) -> &'a DISubprogram;
