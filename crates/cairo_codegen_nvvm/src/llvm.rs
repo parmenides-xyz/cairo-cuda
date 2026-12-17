@@ -1369,3 +1369,14 @@ unsafe extern "C" {
         PMB: &PassManagerBuilder,
         PM: &PassManager<'_>,
     );
+
+    pub(crate) fn LLVMPassManagerBuilderPopulateFunctionPassManager(
+        PMB: &PassManagerBuilder,
+        PM: &PassManager<'_>,
+    );
+    pub(crate) fn LLVMPassManagerBuilderPopulateLTOPassManager(
+        PMB: &PassManagerBuilder,
+        PM: &PassManager<'_>,
+        Internalize: Bool,
+        RunInliner: Bool,
+    );
