@@ -188,3 +188,110 @@ pub(crate) fn verify_module(module: &Module) -> Result<(), String> {
         Err(err)
     }
 }
+
+pub(crate) fn SetUnnamedAddress(global: &'_ Value, unnamed: UnnamedAddr) {
+    unsafe {
+        LLVMSetUnnamedAddress(global, unnamed);
+    }
+}
+
+pub(crate) type Bool = c_uint;
+
+pub const True: Bool = 1;
+pub const False: Bool = 0;
+
+#[derive(Copy, Clone, PartialEq)]
+#[repr(C)]
+#[allow(dead_code)] // Variants constructed by C++.
+pub(crate) enum LLVMCairoResult {
+    Success,
+    Failure,
+}
+
+/// LLVMCairoLinkage
+#[derive(Copy, Clone, PartialEq)]
+#[repr(C)]
+pub(crate) enum Linkage {
+    ExternalLinkage = 0,
+    AvailableExternallyLinkage = 1,
+    LinkOnceAnyLinkage = 2,
+    LinkOnceODRLinkage = 3,
+    WeakAnyLinkage = 4,
+    WeakODRLinkage = 5,
+    AppendingLinkage = 6,
+    InternalLinkage = 7,
+    PrivateLinkage = 8,
+    ExternalWeakLinkage = 9,
+    CommonLinkage = 10,
+}
+
+// LLVMCairoVisibility
+#[repr(C)]
+#[derive(Copy, Clone, PartialEq)]
+pub(crate) enum Visibility {
+    Default = 0,
+    Hidden = 1,
+    Protected = 2,
+}
+
+/// LLVMUnnamedAddr
+#[repr(C)]
+pub(crate) enum UnnamedAddr {
+    No,
+    Local,
+    Global,
+}
+
+/// LLVMDLLStorageClass
+#[derive(Copy, Clone)]
+#[repr(C)]
+pub(crate) enum DLLStorageClass {
+    #[allow(dead_code)]
+    Default = 0,
+    #[allow(dead_code)]
+    DllExport = 2, // Function to be accessible from DLL.
+}
+
+/// Matches LLVMCairoAttribute in LLVMWrapper.h
+/// Semantically a subset of the C++ enum llvm::Attribute::AttrKind,
+/// though it is not ABI compatible (since it's a C++ enum)
+#[repr(C)]
+#[derive(Copy, Clone, Debug)]
+pub(crate) enum Attribute {
+    AlwaysInline = 0,
+    Cold = 2,
+    InlineHint = 3,
+    MinSize = 4,
+    NoAlias = 6,
+    NoCapture = 7,
+    NoInline = 8,
+    NonNull = 9,
+    NoReturn = 11,
+    NoUnwind = 12,
+    OptimizeForSize = 13,
+    OptimizeNone = 14,
+    ReadOnly = 15,
+    SExt = 16,
+    StructRet = 17,
+    ZExt = 19,
+    InReg = 20,
+    ReadNone = 24,
+}
+
+/// LLVMIntPredicate
+#[derive(Copy, Clone)]
+#[repr(C)]
+pub(crate) enum IntPredicate {
+    IntEQ = 32,
+    IntNE = 33,
+    IntUGT = 34,
+    IntUGE = 35,
+    IntULT = 36,
+    IntULE = 37,
+    IntSGT = 38,
+    IntSGE = 39,
+    IntSLT = 40,
+    IntSLE = 41,
+}
+
+impl IntPredicate {
