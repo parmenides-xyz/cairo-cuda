@@ -1241,3 +1241,13 @@ unsafe extern "C" {
         UniqueId: *const c_char,
         UniqueIdLen: size_t,
     ) -> &'a DIDerivedType;
+
+    pub(crate) fn LLVMSetUnnamedAddr<'a>(GlobalVar: &'a Value, UnnamedAddr: Bool);
+
+    pub(crate) fn LLVMCairoDIBuilderCreateTemplateTypeParameter<'a>(
+        Builder: &DIBuilder<'a>,
+        Scope: Option<&'a DIScope>,
+        Name: *const c_char,
+        NameLen: size_t,
+        Ty: &'a DIType,
+    ) -> &'a DITemplateTypeParameter;
