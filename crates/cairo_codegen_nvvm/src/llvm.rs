@@ -892,3 +892,12 @@ unsafe extern "C" {
 
     // see comment on function before this extern block
     #[link_name = "LLVMCairoGetOrInsertFunction"]
+    fn __LLVMCairoGetOrInsertFunction<'a>(
+        M: &'a Module,
+        Name: *const c_char,
+        FunctionTy: &'a Type,
+    ) -> &'a Value;
+
+    // dont trace these functions or cargo will error, see init.rs
+    pub(crate) fn LLVMStartMultithreaded() -> Bool;
+    pub(crate) fn LLVMInitializeNVPTXTargetInfo();
