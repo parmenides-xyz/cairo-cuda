@@ -1320,3 +1320,14 @@ unsafe extern "C" {
         TrapUnreachable: bool,
         Singlethread: bool,
     ) -> Option<&'static mut TargetMachine>;
+
+    pub(crate) fn LLVMCairoAddAnalysisPasses<'a>(
+        T: &'a TargetMachine,
+        PM: &'a PassManager,
+        M: &'a Module,
+    );
+    pub(crate) fn LLVMCairoPassKind(Pass: &Pass) -> PassKind;
+    pub(crate) fn LLVMCairoFindAndCreatePass(
+        Pass: *const c_char,
+        PassNameLen: size_t,
+    ) -> Option<&'static mut Pass>;
