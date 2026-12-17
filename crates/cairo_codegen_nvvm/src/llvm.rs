@@ -779,3 +779,66 @@ pub(crate) unsafe fn LLVMCairoBuildCall2<'a>(
 ) -> &'a Value {
     unsafe { build_call2(B, FnTy, Fn, Args, NumArgs, Bundle) }
 }
+
+pub(crate) unsafe fn set_current_debug_location<'a>(
+    Builder: &Builder<'a>,
+    Context: &'a Context,
+    Location: Option<&'a DILocation>,
+) {
+    unsafe {
+        let location = Location.map(|location| LLVMCairoMetadataAsValue(Context, location));
+        LLVMSetCurrentDebugLocation(Builder, location)
+    }
+}
+
+/// LLVMCairoCodeGenOptLevel
+#[derive(Copy, Clone, PartialEq)]
+#[repr(C)]
+pub enum CodeGenOptLevel {
+    Other,
+    None,
+    Less,
+    Default,
+    Aggressive,
+}
+
+/// LLVMRelocMode
+#[derive(Copy, Clone, PartialEq)]
+#[allow(clippy::upper_case_acronyms)]
+#[repr(C)]
+pub enum RelocMode {
+    Default,
+    Static,
+    PIC,
+    DynamicNoPic,
+    ROPI,
+    RWPI,
+    ROPI_RWPI,
+}
+
+/// LLVMCairoCodeModel
+#[derive(Copy, Clone)]
+#[repr(C)]
+pub enum CodeModel {
+    Other,
+    Small,
+    Kernel,
+    Medium,
+    Large,
+    None,
+}
+
+pub(crate) struct TargetMachineConfig<'a> {
+    pub triple: &'a str,
+    pub cpu: Option<&'a str>,
+    pub features: &'a str,
+    pub code_model: CodeModel,
+    pub reloc_mode: RelocMode,
+    pub opt_level: CodeGenOptLevel,
+    pub use_soft_fp: bool,
+    pub position_independent_executable: bool,
+    pub function_sections: bool,
+    pub data_sections: bool,
+    pub trap_unreachable: bool,
+    pub singlethread: bool,
+}
