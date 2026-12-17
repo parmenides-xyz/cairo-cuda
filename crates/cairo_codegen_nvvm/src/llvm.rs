@@ -151,3 +151,17 @@ pub(crate) fn set_value_name(value: &Value, name: &[u8]) {
         LLVMSetValueName2(value, data, name.len());
     }
 }
+
+pub fn last_error() -> Option<String> {
+    unsafe {
+        let cstr = LLVMCairoGetLastError();
+        if cstr.is_null() {
+            None
+        } else {
+            let err = CStr::from_ptr(cstr).to_bytes();
+            let err = String::from_utf8_lossy(err).to_string();
+            libc::free(cstr as *mut _);
+            Some(err)
+        }
+    }
+}
