@@ -1410,3 +1410,9 @@ unsafe extern "C" {
 
     /// See llvm::LLVMTypeKind::getTypeID.
     pub(crate) fn LLVMCairoGetTypeKind(Ty: &Type) -> TypeKind;
+
+    pub(crate) fn LLVMPrintTypeToString(Val: &Type) -> *mut c_char;
+
+    // Operations on integer types
+    pub(crate) fn LLVMInt1TypeInContext(C: &Context) -> &Type;
+    pub(crate) fn LLVMInt8TypeInContext(C: &Context) -> &Type;
