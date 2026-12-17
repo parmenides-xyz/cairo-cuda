@@ -912,3 +912,10 @@ unsafe extern "C" {
 // #[trace_ffi_calls]
 unsafe extern "C" {
     pub(crate) fn LLVMGetPointerAddressSpace(PointerTy: &Type) -> c_uint;
+    pub(crate) fn LLVMBuildAddrSpaceCast<'a>(
+        arg1: &Builder<'a>,
+        Val: &'a Value,
+        DestTy: &'a Type,
+        Name: *const c_char,
+    ) -> &'a Value;
+    #[link_name = "LLVMCairoGetOrInsertGlobal"]
