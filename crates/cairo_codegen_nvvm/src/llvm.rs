@@ -1427,3 +1427,12 @@ unsafe extern "C" {
     pub(crate) fn LLVMHalfTypeInContext(C: &Context) -> &Type;
     pub(crate) fn LLVMFloatTypeInContext(C: &Context) -> &Type;
     pub(crate) fn LLVMDoubleTypeInContext(C: &Context) -> &Type;
+    pub(crate) fn LLVMFP128TypeInContext(C: &Context) -> &Type;
+
+    // Operations on function types
+    pub(crate) fn LLVMFunctionType<'a>(
+        ReturnType: &'a Type,
+        ParamTypes: *const &'a Type,
+        ParamCount: c_uint,
+        IsVarArg: Bool,
+    ) -> &'a Type;
