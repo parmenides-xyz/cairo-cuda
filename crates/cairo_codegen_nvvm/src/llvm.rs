@@ -1549,3 +1549,5 @@ unsafe extern "C" {
     // Operations on global variables, functions, and aliases (globals)
     pub(crate) fn LLVMIsDeclaration(Global: &Value) -> Bool;
     pub(crate) fn LLVMCairoGetLinkage(Global: &Value) -> Linkage;
+    pub(crate) fn LLVMCairoSetLinkage(Global: &Value, RustLinkage: Linkage);
+    pub(crate) fn LLVMSetSection(Global: &Value, Section: *const c_char);
