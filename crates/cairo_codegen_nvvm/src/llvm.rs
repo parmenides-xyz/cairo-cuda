@@ -1656,3 +1656,11 @@ unsafe extern "C" {
         Then: &'a BasicBlock,
         Else: &'a BasicBlock,
     ) -> &'a Value;
+    pub(crate) fn LLVMBuildSwitch<'a>(
+        B: &Builder<'a>,
+        V: &'a Value,
+        Else: &'a BasicBlock,
+        NumCases: c_uint,
+    ) -> &'a Value;
+
+    // Add a case to the switch instruction
