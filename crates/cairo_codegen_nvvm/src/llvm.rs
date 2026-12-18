@@ -1848,3 +1848,9 @@ unsafe extern "C" {
         Name: *const c_char,
     ) -> &'a Value;
     #[cfg(feature = "llvm19")]
+    pub(crate) fn LLVMBuildLoad2<'a>(
+        B: &Builder<'a>,
+        Ty: &'a Type,
+        PointerVal: &'a Value,
+        Name: *const c_char,
+    ) -> &'a Value;
