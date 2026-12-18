@@ -1561,3 +1561,5 @@ unsafe extern "C" {
     // Operations on global variables
     pub(crate) fn LLVMIsAGlobalVariable(GlobalVar: &Value) -> Option<&Value>;
     pub(crate) fn LLVMAddGlobal<'a>(M: &'a Module, Ty: &'a Type, Name: *const c_char) -> &'a Value;
+    pub(crate) fn LLVMGetNamedGlobal(M: &Module, Name: *const c_char) -> Option<&Value>;
+    pub(crate) fn LLVMCairoInsertPrivateGlobal<'a>(M: &'a Module, T: &'a Type) -> &'a Value;
