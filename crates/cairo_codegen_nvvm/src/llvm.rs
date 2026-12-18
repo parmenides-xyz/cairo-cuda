@@ -1540,3 +1540,12 @@ unsafe extern "C" {
     pub(crate) fn LLVMConstIntToPtr<'a>(ConstantVal: &'a Value, ToType: &'a Type) -> &'a Value;
     pub(crate) fn LLVMConstBitCast<'a>(ConstantVal: &'a Value, ToType: &'a Type) -> &'a Value;
     pub(crate) fn LLVMConstPointerCast<'a>(ConstantVal: &'a Value, ToType: &'a Type) -> &'a Value;
+    pub(crate) fn LLVMConstExtractValue(
+        AggConstant: &Value,
+        IdxList: *const c_uint,
+        NumIdx: c_uint,
+    ) -> &Value;
+
+    // Operations on global variables, functions, and aliases (globals)
+    pub(crate) fn LLVMIsDeclaration(Global: &Value) -> Bool;
+    pub(crate) fn LLVMCairoGetLinkage(Global: &Value) -> Linkage;
