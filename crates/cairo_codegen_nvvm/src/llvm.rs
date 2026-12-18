@@ -1556,3 +1556,8 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoSetDSOLocal(Global: &Value, is_dso_local: bool);
     pub(crate) fn LLVMGetAlignment(Global: &Value) -> c_uint;
     pub(crate) fn LLVMSetAlignment(Global: &Value, Bytes: c_uint);
+    pub(crate) fn LLVMSetDLLStorageClass(V: &Value, C: DLLStorageClass);
+
+    // Operations on global variables
+    pub(crate) fn LLVMIsAGlobalVariable(GlobalVar: &Value) -> Option<&Value>;
+    pub(crate) fn LLVMAddGlobal<'a>(M: &'a Module, Ty: &'a Type, Name: *const c_char) -> &'a Value;
