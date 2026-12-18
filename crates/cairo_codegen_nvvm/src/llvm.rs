@@ -1589,3 +1589,11 @@ unsafe extern "C" {
         attr: Attribute,
         ty: &Type,
     );
+    pub(crate) fn LLVMCairoAddFunctionAttrStringValue(
+        Fn: &Value,
+        index: c_uint,
+        Name: *const c_char,
+        NameLen: size_t,
+        Value: *const c_char,
+        ValueLen: size_t,
+    );
