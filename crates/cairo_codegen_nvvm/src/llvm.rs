@@ -1830,3 +1830,9 @@ unsafe extern "C" {
         V: &'a Value,
         Name: *const c_char,
     ) -> &'a Value;
+    pub(crate) fn LLVMBuildNot<'a>(B: &Builder<'a>, V: &'a Value, Name: *const c_char)
+    -> &'a Value;
+    pub(crate) fn LLVMCairoSetFastMath(Instr: &Value);
+    pub(crate) fn LLVMCairoSetAlgebraicMath(Instr: &Value);
+
+    // Memory
