@@ -1628,3 +1628,6 @@ unsafe extern "C" {
     );
 
     // Operations on load/store instructions (only)
+    pub(crate) fn LLVMSetVolatile(MemoryAccessInst: &Value, volatile: Bool);
+
+    // Operations on phi nodes
