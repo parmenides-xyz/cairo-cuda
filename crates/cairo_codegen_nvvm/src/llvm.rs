@@ -1619,3 +1619,12 @@ unsafe extern "C" {
     // Operations on call sites
     pub(crate) fn LLVMCairoAddCallSiteAttribute(Instr: &Value, index: c_uint, attr: Attribute);
     pub(crate) fn LLVMCairoAddCallSiteAttrString(Instr: &Value, index: c_uint, Name: *const c_char);
+    pub(crate) fn LLVMCairoAddAlignmentCallSiteAttr(Instr: &Value, index: c_uint, bytes: u32);
+    pub(crate) fn LLVMCairoAddDereferenceableCallSiteAttr(Instr: &Value, index: c_uint, bytes: u64);
+    pub(crate) fn LLVMCairoAddDereferenceableOrNullCallSiteAttr(
+        Instr: &Value,
+        index: c_uint,
+        bytes: u64,
+    );
+
+    // Operations on load/store instructions (only)
