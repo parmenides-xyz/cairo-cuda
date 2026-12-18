@@ -1551,3 +1551,5 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoGetLinkage(Global: &Value) -> Linkage;
     pub(crate) fn LLVMCairoSetLinkage(Global: &Value, RustLinkage: Linkage);
     pub(crate) fn LLVMSetSection(Global: &Value, Section: *const c_char);
+    pub(crate) fn LLVMCairoGetVisibility(Global: &Value) -> Visibility;
+    pub(crate) fn LLVMCairoSetVisibility(Global: &Value, Viz: Visibility);
