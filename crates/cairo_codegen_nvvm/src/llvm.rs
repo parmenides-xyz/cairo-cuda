@@ -1617,3 +1617,5 @@ unsafe extern "C" {
     pub(crate) fn LLVMGetFirstBasicBlock(Fn: &Value) -> &BasicBlock;
 
     // Operations on call sites
+    pub(crate) fn LLVMCairoAddCallSiteAttribute(Instr: &Value, index: c_uint, attr: Attribute);
+    pub(crate) fn LLVMCairoAddCallSiteAttrString(Instr: &Value, index: c_uint, Name: *const c_char);
