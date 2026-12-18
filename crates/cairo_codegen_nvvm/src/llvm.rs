@@ -1597,3 +1597,8 @@ unsafe extern "C" {
         Value: *const c_char,
         ValueLen: size_t,
     );
+    pub(crate) fn LLVMCairoRemoveFunctionAttributes(Fn: &Value, index: c_uint, attr: Attribute);
+
+    // Operations on parameters
+    pub(crate) fn LLVMIsAArgument(Val: &Value) -> Option<&Value>;
+    pub(crate) fn LLVMCountParams(Fn: &Value) -> c_uint;
