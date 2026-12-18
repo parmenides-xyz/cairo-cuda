@@ -1854,3 +1854,10 @@ unsafe extern "C" {
         PointerVal: &'a Value,
         Name: *const c_char,
     ) -> &'a Value;
+    pub(crate) fn LLVMBuildLoad<'a>(
+        B: &Builder<'a>,
+        PointerVal: &'a Value,
+        Name: *const c_char,
+    ) -> &'a Value;
+
+    pub(crate) fn LLVMBuildStore<'a>(B: &Builder<'a>, Val: &'a Value, Ptr: &'a Value) -> &'a Value;
