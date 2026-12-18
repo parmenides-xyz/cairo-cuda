@@ -1880,3 +1880,9 @@ unsafe extern "C" {
     ) -> &'a Value;
 
     // Casts
+    pub(crate) fn LLVMBuildTrunc<'a>(
+        B: &Builder<'a>,
+        Val: &'a Value,
+        DestTy: &'a Type,
+        Name: *const c_char,
+    ) -> &'a Value;
