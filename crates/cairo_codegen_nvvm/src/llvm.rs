@@ -1664,3 +1664,12 @@ unsafe extern "C" {
     ) -> &'a Value;
 
     // Add a case to the switch instruction
+    pub(crate) fn LLVMAddCase<'a>(Switch: &'a Value, OnVal: &'a Value, Dest: &'a BasicBlock);
+
+    // Arithmetic
+    pub(crate) fn LLVMBuildAdd<'a>(
+        B: &Builder<'a>,
+        LHS: &'a Value,
+        RHS: &'a Value,
+        Name: *const c_char,
+    ) -> &'a Value;
