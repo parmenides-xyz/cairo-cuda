@@ -1553,3 +1553,6 @@ unsafe extern "C" {
     pub(crate) fn LLVMSetSection(Global: &Value, Section: *const c_char);
     pub(crate) fn LLVMCairoGetVisibility(Global: &Value) -> Visibility;
     pub(crate) fn LLVMCairoSetVisibility(Global: &Value, Viz: Visibility);
+    pub(crate) fn LLVMCairoSetDSOLocal(Global: &Value, is_dso_local: bool);
+    pub(crate) fn LLVMGetAlignment(Global: &Value) -> c_uint;
+    pub(crate) fn LLVMSetAlignment(Global: &Value, Bytes: c_uint);
