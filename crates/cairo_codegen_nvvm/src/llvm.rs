@@ -1472,3 +1472,7 @@ unsafe extern "C" {
     pub(crate) fn LLVMSetValueName2(Val: &Value, Name: *const c_char, NameLen: size_t);
     pub(crate) fn LLVMReplaceAllUsesWith<'a>(OldVal: &'a Value, NewVal: &'a Value);
     pub(crate) fn LLVMSetMetadata<'a>(Val: &'a Value, KindID: c_uint, Node: &'a Value);
+    pub(crate) fn LLVMPrintValueToString<'a>(Val: &'a Value) -> *mut c_char;
+
+    // Operations on constants of any type
+    pub(crate) fn LLVMConstNull(Ty: &Type) -> &Value;
