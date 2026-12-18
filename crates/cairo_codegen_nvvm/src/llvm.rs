@@ -1508,3 +1508,9 @@ unsafe extern "C" {
     ) -> bool;
 
     // Operations on composite constants
+    pub(crate) fn LLVMConstStringInContext(
+        C: &Context,
+        Str: *const c_char,
+        Length: c_uint,
+        DontNullTerminate: Bool,
+    ) -> &Value;
