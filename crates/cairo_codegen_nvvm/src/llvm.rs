@@ -1436,3 +1436,13 @@ unsafe extern "C" {
         ParamCount: c_uint,
         IsVarArg: Bool,
     ) -> &'a Type;
+    pub(crate) fn LLVMCountParamTypes(FunctionTy: &Type) -> c_uint;
+    pub(crate) fn LLVMGetParamTypes<'a>(FunctionTy: &'a Type, Dest: *mut &'a Type);
+
+    // Operations on struct types
+    pub(crate) fn LLVMStructTypeInContext<'a>(
+        C: &'a Context,
+        ElementTypes: *const &'a Type,
+        ElementCount: c_uint,
+        Packed: Bool,
+    ) -> &'a Type;
