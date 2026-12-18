@@ -1449,3 +1449,8 @@ unsafe extern "C" {
     pub(crate) fn LLVMGetStructElementTypes<'a>(StructTy: &'a Type, Dest: *mut &'a Type);
     pub(crate) fn LLVMCountStructElementTypes(StructTy: &Type) -> c_uint;
     pub(crate) fn LLVMIsPackedStruct(StructTy: &Type) -> Bool;
+    pub(crate) fn LLVMStructGetTypeAtIndex(StructTy: &Type, i: c_uint) -> &Type;
+
+    // Operations on array, pointer, and vector types (sequence types)
+    pub(crate) fn LLVMCairoArrayType(ElementType: &Type, ElementCount: u64) -> &Type;
+    #[cfg(feature = "llvm19")]
