@@ -1583,3 +1583,9 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoAddAlignmentAttr(Fn: &Value, index: c_uint, bytes: u32);
     pub(crate) fn LLVMCairoAddFunctionAttribute(Fn: &Value, index: c_uint, attr: Attribute);
     #[cfg(feature = "llvm19")]
+    pub(crate) fn LLVMCairoAddFunctionAttributeWithType(
+        Fn: &Value,
+        index: c_uint,
+        attr: Attribute,
+        ty: &Type,
+    );
