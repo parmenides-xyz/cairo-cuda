@@ -1514,3 +1514,9 @@ unsafe extern "C" {
         Length: c_uint,
         DontNullTerminate: Bool,
     ) -> &Value;
+    pub(crate) fn LLVMConstStructInContext<'a>(
+        C: &'a Context,
+        ConstantVals: *const &'a Value,
+        Count: c_uint,
+        Packed: Bool,
+    ) -> &'a Value;
