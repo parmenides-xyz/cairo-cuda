@@ -1685,3 +1685,9 @@ unsafe extern "C" {
         RHS: &'a Value,
         Name: *const c_char,
     ) -> &'a Value;
+    pub(crate) fn LLVMBuildFSub<'a>(
+        B: &Builder<'a>,
+        LHS: &'a Value,
+        RHS: &'a Value,
+        Name: *const c_char,
+    ) -> &'a Value;
