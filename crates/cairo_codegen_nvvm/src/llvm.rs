@@ -1446,3 +1446,6 @@ unsafe extern "C" {
         ElementCount: c_uint,
         Packed: Bool,
     ) -> &'a Type;
+    pub(crate) fn LLVMGetStructElementTypes<'a>(StructTy: &'a Type, Dest: *mut &'a Type);
+    pub(crate) fn LLVMCountStructElementTypes(StructTy: &Type) -> c_uint;
+    pub(crate) fn LLVMIsPackedStruct(StructTy: &Type) -> Bool;
