@@ -1836,3 +1836,8 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoSetAlgebraicMath(Instr: &Value);
 
     // Memory
+    pub(crate) fn LLVMBuildAlloca<'a>(
+        B: &Builder<'a>,
+        Ty: &'a Type,
+        Name: *const c_char,
+    ) -> &'a Value;
