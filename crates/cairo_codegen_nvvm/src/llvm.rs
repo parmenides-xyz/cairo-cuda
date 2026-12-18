@@ -1579,3 +1579,7 @@ unsafe extern "C" {
     pub(crate) fn LLVMSetUnnamedAddress(Global: &Value, UnnamedAddr: UnnamedAddr);
 
     // Operations on functions
+    pub(crate) fn LLVMSetFunctionCallConv(Fn: &Value, CC: c_uint);
+    pub(crate) fn LLVMCairoAddAlignmentAttr(Fn: &Value, index: c_uint, bytes: u32);
+    pub(crate) fn LLVMCairoAddFunctionAttribute(Fn: &Value, index: c_uint, attr: Attribute);
+    #[cfg(feature = "llvm19")]
