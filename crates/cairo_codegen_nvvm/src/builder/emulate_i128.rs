@@ -378,3 +378,11 @@ impl<'ll> Builder<'ll> {
 
         (quot, rem)
     }
+
+    pub(super) fn emulate_i128_sdiv(&mut self, num: &'ll Value, den: &'ll Value) -> &'ll Value {
+        self.emulate_i128_sdivrem(num, den).0
+    }
+
+    pub(super) fn emulate_i128_srem(&mut self, num: &'ll Value, den: &'ll Value) -> &'ll Value {
+        self.emulate_i128_sdivrem(num, den).1
+    }
