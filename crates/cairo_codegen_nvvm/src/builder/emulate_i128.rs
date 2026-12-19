@@ -733,3 +733,16 @@ impl<'ll> Builder<'ll> {
         let rotated = self.or(first_shift, second_shift);
         self.select(is_zero, val, rotated)
     }
+
+    pub(crate) fn emulate_i128_bitreverse(&mut self, val: &'ll Value) -> &'ll Value {
+        // Split the 128-bit value into two 64-bit halves
+        let (lo, hi) = self.split_i128(val);
+
+        // Reverse bits in each half using the 64-bit intrinsic
+        let reversed_lo = self.call_intrinsic("llvm.bitreverse.i64", &[lo]);
+        let reversed_hi = self.call_intrinsic("llvm.bitreverse.i64", &[hi]);
+
+        // Swap the halves: reversed high becomes low and vice versa
+        self.combine_i128(reversed_hi, reversed_lo)
+    }
+}
