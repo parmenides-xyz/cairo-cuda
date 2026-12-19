@@ -2116,3 +2116,12 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoGetLastError() -> *const c_char;
 
     pub(crate) fn LLVMStructCreateNamed(C: &Context, Name: *const c_char) -> &Type;
+
+    pub(crate) fn LLVMStructSetBody<'a>(
+        StructTy: &'a Type,
+        ElementTypes: *const &'a Type,
+        ElementCount: c_uint,
+        Packed: Bool,
+    );
+
+    /// Prepares inline assembly.
