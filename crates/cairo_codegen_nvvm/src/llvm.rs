@@ -2125,3 +2125,13 @@ unsafe extern "C" {
     );
 
     /// Prepares inline assembly.
+    pub(crate) fn LLVMCairoInlineAsm(
+        Ty: &Type,
+        AsmString: *const c_char,
+        AsmStringLen: size_t,
+        Constraints: *const c_char,
+        ConstraintsLen: size_t,
+        SideEffects: Bool,
+        AlignStack: Bool,
+        Dialect: AsmDialect,
+    ) -> &Value;
