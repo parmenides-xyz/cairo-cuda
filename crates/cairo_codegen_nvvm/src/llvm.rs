@@ -2037,3 +2037,10 @@ unsafe extern "C" {
         Index: &'a Value,
         Name: *const c_char,
     ) -> &'a Value;
+    pub(crate) fn LLVMBuildShuffleVector<'a>(
+        B: &Builder<'a>,
+        V1: &'a Value,
+        V2: &'a Value,
+        Mask: &'a Value,
+        Name: *const c_char,
+    ) -> &'a Value;
