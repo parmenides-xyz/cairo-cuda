@@ -2057,3 +2057,9 @@ unsafe extern "C" {
         Index: c_uint,
         Name: *const c_char,
     ) -> &'a Value;
+
+    pub(crate) fn LLVMCairoBuildVectorReduceFAdd<'a>(
+        B: &Builder<'a>,
+        Acc: &'a Value,
+        Src: &'a Value,
+    ) -> &'a Value;
