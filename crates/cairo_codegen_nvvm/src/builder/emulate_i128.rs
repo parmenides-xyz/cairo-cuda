@@ -386,3 +386,37 @@ impl<'ll> Builder<'ll> {
     pub(super) fn emulate_i128_srem(&mut self, num: &'ll Value, den: &'ll Value) -> &'ll Value {
         self.emulate_i128_sdivrem(num, den).1
     }
+
+    pub(super) fn emulate_i128_add_with_overflow(
+        &mut self,
+        lhs: &'ll Value,
+        rhs: &'ll Value,
+        signed: bool,
+    ) -> (&'ll Value, &'ll Value) {
+        let i64_ty = self.type_i64();
+        let (lhs_lo, lhs_hi) = self.split_i128(lhs);
+        let (rhs_lo, rhs_hi) = self.split_i128(rhs);
+
+        let (sum_lo, carry_lo) = self.uadd_with_overflow_i64(lhs_lo, rhs_lo);
+        let carry_lo_ext = self.zext(carry_lo, i64_ty);
+
+        let (sum_hi_temp, carry_hi1) = self.uadd_with_overflow_i64(lhs_hi, rhs_hi);
+        let (sum_hi, carry_hi2) = self.uadd_with_overflow_i64(sum_hi_temp, carry_lo_ext);
+
+        let unsigned_overflow = self.or(carry_hi1, carry_hi2);
+
+        let overflow_flag = if signed {
+            let zero = self.const_u64(0);
+            let lhs_neg = self.icmp(IntPredicate::IntSLT, lhs_hi, zero);
+            let rhs_neg = self.icmp(IntPredicate::IntSLT, rhs_hi, zero);
+            let res_neg = self.icmp(IntPredicate::IntSLT, sum_hi, zero);
+            let same_sign = self.icmp(IntPredicate::IntEQ, lhs_neg, rhs_neg);
+            let sign_diff = self.icmp(IntPredicate::IntNE, lhs_neg, res_neg);
+            self.and(same_sign, sign_diff)
+        } else {
+            unsigned_overflow
+        };
+
+        let result = self.combine_i128(sum_lo, sum_hi);
+        (result, overflow_flag)
+    }
