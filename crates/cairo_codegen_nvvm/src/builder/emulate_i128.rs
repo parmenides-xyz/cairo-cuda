@@ -201,3 +201,9 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit subtraction using compiler-builtins
+    pub(super) fn emulate_i128_sub(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let (res, _) = self.emulate_i128_sub_with_overflow(lhs, rhs, false);
+        res
+    }
+
+    // Emulate 128-bit bitwise AND
