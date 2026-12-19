@@ -2050,3 +2050,10 @@ unsafe extern "C" {
         Index: c_uint,
         Name: *const c_char,
     ) -> &'a Value;
+    pub(crate) fn LLVMBuildInsertValue<'a>(
+        B: &Builder<'a>,
+        AggVal: &'a Value,
+        EltVal: &'a Value,
+        Index: c_uint,
+        Name: *const c_char,
+    ) -> &'a Value;
