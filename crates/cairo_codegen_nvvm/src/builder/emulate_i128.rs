@@ -218,3 +218,14 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit bitwise OR
+    pub(super) fn emulate_i128_or(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let (lhs_lo, lhs_hi) = self.split_i128(lhs);
+        let (rhs_lo, rhs_hi) = self.split_i128(rhs);
+
+        let or_lo = unsafe { llvm::LLVMBuildOr(self.llbuilder, lhs_lo, rhs_lo, UNNAMED) };
+        let or_hi = unsafe { llvm::LLVMBuildOr(self.llbuilder, lhs_hi, rhs_hi, UNNAMED) };
+
+        self.combine_i128(or_lo, or_hi)
+    }
+
+    // Emulate 128-bit bitwise XOR
