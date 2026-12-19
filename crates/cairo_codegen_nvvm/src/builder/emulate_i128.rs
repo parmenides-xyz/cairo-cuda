@@ -339,3 +339,42 @@ impl<'ll> Builder<'ll> {
     pub(super) fn emulate_i128_urem(&mut self, num: &'ll Value, den: &'ll Value) -> &'ll Value {
         self.emulate_i128_udivrem(num, den).1
     }
+
+    fn emulate_i128_sdivrem(
+        &mut self,
+        num: &'ll Value,
+        den: &'ll Value,
+    ) -> (&'ll Value, &'ll Value) {
+        let num = self.ensure_i128(num);
+        let den = self.ensure_i128(den);
+
+        let zero = self.const_u128(0);
+        let denom_is_zero = self.icmp(IntPredicate::IntEQ, den, zero);
+        self.trap_if(denom_is_zero, "i128_sdiv_zero");
+
+        let min_i128 = self.const_u128(1u128 << 127);
+        let neg_one_i128 = self.const_u128(u128::MAX);
+        let num_is_min = self.icmp(IntPredicate::IntEQ, num, min_i128);
+        let den_is_neg_one = self.icmp(IntPredicate::IntEQ, den, neg_one_i128);
+        let overflow_case = self.and(num_is_min, den_is_neg_one);
+        self.trap_if(overflow_case, "i128_sdiv_overflow");
+
+        let (_, num_hi) = self.split_i128(num);
+        let (_, den_hi) = self.split_i128(den);
+        let sign_num = self.icmp(IntPredicate::IntSLT, num_hi, self.const_u64(0));
+        let sign_den = self.icmp(IntPredicate::IntSLT, den_hi, self.const_u64(0));
+        let flip_sign = self.xor(sign_num, sign_den);
+
+        let abs_num = self.emulate_i128_abs(num);
+        let abs_den = self.emulate_i128_abs(den);
+
+        let (quot_u, rem_u) = self.emulate_i128_udivrem(abs_num, abs_den);
+
+        let neg_quot = self.emulate_i128_neg(quot_u);
+        let quot = self.select(flip_sign, neg_quot, quot_u);
+
+        let neg_rem = self.emulate_i128_neg(rem_u);
+        let rem = self.select(sign_num, neg_rem, rem_u);
+
+        (quot, rem)
+    }
