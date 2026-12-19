@@ -2153,3 +2153,7 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoModuleBufferCreate(M: &Module) -> &'static mut ModuleBuffer;
     pub(crate) fn LLVMCairoModuleBufferPtr(p: &ModuleBuffer) -> *const u8;
     pub(crate) fn LLVMCairoModuleBufferLen(p: &ModuleBuffer) -> usize;
+    pub(crate) fn LLVMCairoModuleBufferFree(p: &'static mut ModuleBuffer);
+    pub(crate) fn LLVMCairoModuleCost(M: &Module) -> u64;
+
+    pub(crate) fn LLVMCairoThinLTOBufferCreate(M: &Module) -> &'static mut ThinLTOBuffer;
