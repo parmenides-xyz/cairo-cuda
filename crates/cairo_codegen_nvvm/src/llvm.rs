@@ -2188,3 +2188,7 @@ unsafe extern "C" {
         CU1: &mut *mut c_void,
         CU2: &mut *mut c_void,
     );
+    pub(crate) fn LLVMCairoThinLTOPatchDICompileUnit(M: &Module, CU: *mut c_void);
+
+    pub(crate) fn LLVMCairoAddDereferenceableAttr(Fn: &Value, index: c_uint, bytes: u64);
+    pub(crate) fn LLVMCairoAddDereferenceableOrNullAttr(Fn: &Value, index: c_uint, bytes: u64);
