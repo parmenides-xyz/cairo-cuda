@@ -2030,3 +2030,10 @@ unsafe extern "C" {
         Index: &'a Value,
         Name: *const c_char,
     ) -> &'a Value;
+    pub(crate) fn LLVMBuildInsertElement<'a>(
+        B: &Builder<'a>,
+        VecVal: &'a Value,
+        EltVal: &'a Value,
+        Index: &'a Value,
+        Name: *const c_char,
+    ) -> &'a Value;
