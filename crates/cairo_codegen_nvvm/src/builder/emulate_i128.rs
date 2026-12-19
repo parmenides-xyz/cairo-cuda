@@ -207,3 +207,14 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit bitwise AND
+    pub(super) fn emulate_i128_and(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let (lhs_lo, lhs_hi) = self.split_i128(lhs);
+        let (rhs_lo, rhs_hi) = self.split_i128(rhs);
+
+        let and_lo = unsafe { llvm::LLVMBuildAnd(self.llbuilder, lhs_lo, rhs_lo, UNNAMED) };
+        let and_hi = unsafe { llvm::LLVMBuildAnd(self.llbuilder, lhs_hi, rhs_hi, UNNAMED) };
+
+        self.combine_i128(and_lo, and_hi)
+    }
+
+    // Emulate 128-bit bitwise OR
