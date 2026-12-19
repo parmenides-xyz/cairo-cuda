@@ -1985,3 +1985,12 @@ unsafe extern "C" {
     pub(crate) fn LLVMBuildPhi<'a>(B: &Builder<'a>, Ty: &'a Type, Name: *const c_char)
     -> &'a Value;
     pub(crate) fn LLVMCairoGetInstrProfIncrementIntrinsic<'a>(M: &Module) -> &'a Value;
+    pub(crate) fn LLVMCairoBuildMemCpy<'a>(
+        B: &Builder<'a>,
+        Dst: &'a Value,
+        DstAlign: c_uint,
+        Src: &'a Value,
+        SrcAlign: c_uint,
+        Size: &'a Value,
+        IsVolatile: bool,
+    ) -> &'a Value;
