@@ -640,3 +640,46 @@ impl<'ll> Builder<'ll> {
         // Swap the halves: the high part becomes low and vice versa
         self.combine_i128(swapped_hi, swapped_lo)
     }
+
+    pub(crate) fn emulate_i128_count_zeros(
+        &mut self,
+        val: &'ll Value,
+        kind: CountZerosKind,
+        is_nonzero: bool,
+    ) -> &'ll Value {
+        // Split the 128-bit value into two 64-bit halves
+        let (lo, hi) = self.split_i128(val);
+
+        match kind {
+            CountZerosKind::Leading => {
+                // Count leading zeros: check high part first
+                let hi_is_zero = self.icmp(IntPredicate::IntEQ, hi, self.const_u64(0));
+                let hi_ctlz =
+                    self.call_intrinsic("llvm.ctlz.i64", &[hi, self.const_bool(is_nonzero)]);
+                let lo_ctlz =
+                    self.call_intrinsic("llvm.ctlz.i64", &[lo, self.const_bool(is_nonzero)]);
+
+                // If high part is zero, result is 64 + ctlz(lo), otherwise ctlz(hi)
+                let lo_ctlz_plus_64 = self.add(lo_ctlz, self.const_u64(64));
+                let result_64 = self.select(hi_is_zero, lo_ctlz_plus_64, hi_ctlz);
+
+                // Zero-extend to i128
+                self.zext(result_64, self.type_i128())
+            }
+            CountZerosKind::Trailing => {
+                // Count trailing zeros: check low part first
+                let lo_is_zero = self.icmp(IntPredicate::IntEQ, lo, self.const_u64(0));
+                let lo_cttz =
+                    self.call_intrinsic("llvm.cttz.i64", &[lo, self.const_bool(is_nonzero)]);
+                let hi_cttz =
+                    self.call_intrinsic("llvm.cttz.i64", &[hi, self.const_bool(is_nonzero)]);
+
+                // If low part is zero, result is 64 + cttz(hi), otherwise cttz(lo)
+                let hi_cttz_plus_64 = self.add(hi_cttz, self.const_u64(64));
+                let result_64 = self.select(lo_is_zero, hi_cttz_plus_64, lo_cttz);
+
+                // Zero-extend to i128
+                self.zext(result_64, self.type_i128())
+            }
+        }
+    }
