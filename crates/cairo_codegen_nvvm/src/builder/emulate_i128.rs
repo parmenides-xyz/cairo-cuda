@@ -28,3 +28,11 @@ impl<'ll> Builder<'ll> {
 
         (lo, hi)
     }
+
+    fn ensure_i128(&mut self, val: &'ll Value) -> &'ll Value {
+        if self.val_ty(val) == self.type_i128() {
+            val
+        } else {
+            unsafe { llvm::LLVMBuildBitCast(self.llbuilder, val, self.type_i128(), UNNAMED) }
+        }
+    }
