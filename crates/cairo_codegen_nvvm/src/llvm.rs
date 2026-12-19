@@ -2083,3 +2083,13 @@ unsafe extern "C" {
         Src: &'a Value,
         IsSigned: bool,
     ) -> &'a Value;
+    pub(crate) fn LLVMCairoBuildVectorReduceFMin<'a>(
+        B: &Builder<'a>,
+        Src: &'a Value,
+        IsNaN: bool,
+    ) -> &'a Value;
+    pub(crate) fn LLVMCairoBuildVectorReduceFMax<'a>(
+        B: &Builder<'a>,
+        Src: &'a Value,
+        IsNaN: bool,
+    ) -> &'a Value;
