@@ -72,3 +72,16 @@ impl<'ll> Builder<'ll> {
     }
 
     // Helper to combine two u64 values into i128
+    fn combine_i128(&mut self, lo: &'ll Value, hi: &'ll Value) -> &'ll Value {
+        let vec_ty = self.type_vector(self.type_i64(), 2);
+        let mut vec = self.const_undef(vec_ty);
+        vec = unsafe {
+            llvm::LLVMBuildInsertElement(self.llbuilder, vec, lo, self.const_i32(0), UNNAMED)
+        };
+        vec = unsafe {
+            llvm::LLVMBuildInsertElement(self.llbuilder, vec, hi, self.const_i32(1), UNNAMED)
+        };
+        unsafe { llvm::LLVMBuildBitCast(self.llbuilder, vec, self.type_i128(), UNNAMED) }
+    }
+
+    // Split a 256-bit vector into four u64 parts.
