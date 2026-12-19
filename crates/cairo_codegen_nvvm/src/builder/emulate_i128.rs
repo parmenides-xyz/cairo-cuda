@@ -240,3 +240,20 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit multiplication using compiler-builtins
+    pub(super) fn emulate_i128_mul(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let (lhs_lo, lhs_hi) = self.split_i128(lhs);
+        let (rhs_lo, rhs_hi) = self.split_i128(rhs);
+
+        let (p0_lo, p0_hi) = self.mul_u64_to_u128(lhs_lo, rhs_lo);
+        let (p1_lo, _) = self.mul_u64_to_u128(lhs_lo, rhs_hi);
+        let (p2_lo, _) = self.mul_u64_to_u128(lhs_hi, rhs_lo);
+
+        let (mid_lo, carry1) = self.uadd_with_overflow_i64(p0_hi, p1_lo);
+        let (mid_lo, carry2) = self.uadd_with_overflow_i64(mid_lo, p2_lo);
+        let _mid_hi = self.or(carry1, carry2); // overflow beyond 128 bits is truncated
+
+        let hi = mid_lo;
+        let lo = p0_lo;
+
+        self.combine_i128(lo, hi)
+    }
