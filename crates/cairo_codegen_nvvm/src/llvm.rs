@@ -2099,3 +2099,10 @@ unsafe extern "C" {
         LHS: &'a Value,
         RHS: &'a Value,
     ) -> &'a Value;
+    pub(crate) fn LLVMCairoBuildMaxNum<'a>(
+        B: &Builder<'a>,
+        LHS: &'a Value,
+        RHS: &'a Value,
+    ) -> &'a Value;
+
+    pub(crate) fn LLVMDisposeMessage(message: *mut c_char);
