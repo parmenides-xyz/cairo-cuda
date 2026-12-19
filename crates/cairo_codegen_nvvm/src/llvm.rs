@@ -2160,3 +2160,11 @@ unsafe extern "C" {
     pub(crate) fn LLVMCairoThinLTOBufferFree(M: &'static mut ThinLTOBuffer);
     pub(crate) fn LLVMCairoThinLTOBufferPtr(M: &ThinLTOBuffer) -> *const c_char;
     pub(crate) fn LLVMCairoThinLTOBufferLen(M: &ThinLTOBuffer) -> size_t;
+    pub(crate) fn LLVMCairoCreateThinLTOData(
+        Modules: *const ThinLTOModule,
+        NumModules: c_uint,
+        PreservedSymbols: *const *const c_char,
+        PreservedSymbolsLen: c_uint,
+    ) -> Option<&'static mut ThinLTOData>;
+    pub(crate) fn LLVMCairoPrepareThinLTOResolveWeak(Data: &ThinLTOData, Module: &Module) -> bool;
+    pub(crate) fn LLVMCairoPrepareThinLTOInternalize(Data: &ThinLTOData, Module: &Module) -> bool;
