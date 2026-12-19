@@ -2195,3 +2195,12 @@ unsafe extern "C" {
 
     pub(crate) fn LLVMCairoPositionBuilderAtStart<'a>(B: &Builder<'a>, BB: &'a BasicBlock);
     // Atomics
+    pub fn LLVMCairoBuildAtomicCmpXchg<'a>(
+        B: &Builder<'a>,
+        LHS: &Value,
+        CMP: &Value,
+        RHS: &Value,
+        Order: AtomicOrdering,
+        FailureOrder: AtomicOrdering,
+        Weak: Bool,
+    ) -> &'a Value;
