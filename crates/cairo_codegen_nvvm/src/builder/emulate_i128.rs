@@ -102,3 +102,19 @@ impl<'ll> Builder<'ll> {
         }
         vec
     }
+
+    pub(crate) fn emulate_i256_add(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let i64_ty = self.type_i64();
+        let lhs = self.split_i256(lhs);
+        let rhs = self.split_i256(rhs);
+        let (sum_lo, mut carry) = self.uadd_with_overflow_i64(lhs[0], rhs[0]);
+        let mut sums = [sum_lo; 4];
+        for i in 1..4 {
+            let carry_ext = self.zext(carry, i64_ty);
+            let (sum_temp, carry1) = self.uadd_with_overflow_i64(lhs[i], rhs[i]);
+            let (sum, carry2) = self.uadd_with_overflow_i64(sum_temp, carry_ext);
+            sums[i] = sum;
+            carry = self.or(carry1, carry2);
+        }
+        self.combine_i256(sums)
+    }
