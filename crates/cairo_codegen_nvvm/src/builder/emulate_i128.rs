@@ -420,3 +420,37 @@ impl<'ll> Builder<'ll> {
         let result = self.combine_i128(sum_lo, sum_hi);
         (result, overflow_flag)
     }
+
+    pub(super) fn emulate_i128_sub_with_overflow(
+        &mut self,
+        lhs: &'ll Value,
+        rhs: &'ll Value,
+        signed: bool,
+    ) -> (&'ll Value, &'ll Value) {
+        let i64_ty = self.type_i64();
+        let (lhs_lo, lhs_hi) = self.split_i128(lhs);
+        let (rhs_lo, rhs_hi) = self.split_i128(rhs);
+
+        let (diff_lo, borrow_lo) = self.usub_with_overflow_i64(lhs_lo, rhs_lo);
+        let borrow_lo_ext = self.zext(borrow_lo, i64_ty);
+
+        let (diff_hi_temp, borrow_hi1) = self.usub_with_overflow_i64(lhs_hi, rhs_hi);
+        let (diff_hi, borrow_hi2) = self.usub_with_overflow_i64(diff_hi_temp, borrow_lo_ext);
+
+        let unsigned_overflow = self.or(borrow_hi1, borrow_hi2);
+
+        let overflow_flag = if signed {
+            let zero = self.const_u64(0);
+            let lhs_neg = self.icmp(IntPredicate::IntSLT, lhs_hi, zero);
+            let rhs_neg = self.icmp(IntPredicate::IntSLT, rhs_hi, zero);
+            let res_neg = self.icmp(IntPredicate::IntSLT, diff_hi, zero);
+            let lhs_diff_rhs = self.icmp(IntPredicate::IntNE, lhs_neg, rhs_neg);
+            let res_diff_lhs = self.icmp(IntPredicate::IntNE, res_neg, lhs_neg);
+            self.and(lhs_diff_rhs, res_diff_lhs)
+        } else {
+            unsigned_overflow
+        };
+
+        let result = self.combine_i128(diff_lo, diff_hi);
+        (result, overflow_flag)
+    }
