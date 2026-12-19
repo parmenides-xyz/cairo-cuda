@@ -620,3 +620,11 @@ impl<'ll> Builder<'ll> {
         let one = self.const_u128(1);
         self.emulate_i128_add(not_val, one)
     }
+
+    pub(super) fn emulate_i128_abs(&mut self, val: &'ll Value) -> &'ll Value {
+        let val = self.ensure_i128(val);
+        let (_, hi) = self.split_i128(val);
+        let is_neg = self.icmp(IntPredicate::IntSLT, hi, self.const_u64(0));
+        let neg = self.emulate_i128_neg(val);
+        self.select(is_neg, neg, val)
+    }
