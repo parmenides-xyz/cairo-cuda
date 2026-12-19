@@ -698,3 +698,38 @@ impl<'ll> Builder<'ll> {
         // Zero-extend to i128
         self.zext(total_64, self.type_i128())
     }
+
+    pub(crate) fn emulate_i128_rotate(
+        &mut self,
+        val: &'ll Value,
+        shift: &'ll Value,
+        is_left: bool,
+    ) -> &'ll Value {
+        // Rotate is implemented as: (val << shift) | (val >> (128 - shift))
+        // For rotate right: (val >> shift) | (val << (128 - shift))
+
+        // Ensure shift is i128
+        let shift_128 = if self.val_ty(shift) == self.type_i128() {
+            shift
+        } else {
+            self.zext(shift, self.type_i128())
+        };
+
+        let shift_128 = self.and(shift_128, self.const_u128(127));
+        let is_zero = self.icmp(IntPredicate::IntEQ, shift_128, self.const_u128(0));
+
+        // Calculate 128 - shift for the complementary shift
+        let bits_128 = self.const_u128(128);
+        let shift_complement = self.sub(bits_128, shift_128);
+
+        // Perform the two shifts
+        let (first_shift, second_shift) = if is_left {
+            (self.shl(val, shift_128), self.lshr(val, shift_complement))
+        } else {
+            (self.lshr(val, shift_128), self.shl(val, shift_complement))
+        };
+
+        // Combine with OR
+        let rotated = self.or(first_shift, second_shift);
+        self.select(is_zero, val, rotated)
+    }
