@@ -92,3 +92,13 @@ impl<'ll> Builder<'ll> {
     }
 
     // Combine four u64 values into a 256-bit vector.
+    fn combine_i256(&mut self, parts: [&'ll Value; 4]) -> &'ll Value {
+        let vec_ty = self.type_vector(self.type_i64(), 4);
+        let mut vec = self.const_undef(vec_ty);
+        for (i, part) in parts.into_iter().enumerate() {
+            vec = unsafe {
+                llvm::LLVMBuildInsertElement(self.llbuilder, vec, part, self.const_i32(i as i32), UNNAMED)
+            };
+        }
+        vec
+    }
