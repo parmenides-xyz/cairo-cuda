@@ -521,3 +521,29 @@ impl<'ll> Builder<'ll> {
 
         (result, overflow_flag)
     }
+
+    pub(super) fn emulate_i128_shl(&mut self, val: &'ll Value, shift: &'ll Value) -> &'ll Value {
+        let val = self.ensure_i128(val);
+        let (lo, hi) = self.split_i128(val);
+        let shift = self.intcast(shift, self.type_i64(), false);
+        let c64 = self.const_u64(64);
+        let c128 = self.const_u64(128);
+        let shift_ge_128 = self.icmp(IntPredicate::IntUGE, shift, c128);
+        let shift_ge_64 = self.icmp(IntPredicate::IntUGE, shift, c64);
+
+        let zero_i128 = self.const_u128(0);
+
+        let shift_minus_64 = self.sub(shift, c64);
+        let hi_part = self.shl(lo, shift_minus_64);
+        let mid_result = self.combine_i128(self.const_u64(0), hi_part);
+
+        let hi_shifted = self.shl(hi, shift);
+        let inv_shift = self.sub(c64, shift);
+        let carry_bits = self.lshr(lo, inv_shift);
+        let new_hi = self.or(hi_shifted, carry_bits);
+        let new_lo = self.shl(lo, shift);
+        let low_result = self.combine_i128(new_lo, new_hi);
+
+        let mid_or_low = self.select(shift_ge_64, mid_result, low_result);
+        self.select(shift_ge_128, zero_i128, mid_or_low)
+    }
