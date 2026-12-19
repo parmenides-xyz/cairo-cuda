@@ -2063,3 +2063,10 @@ unsafe extern "C" {
         Acc: &'a Value,
         Src: &'a Value,
     ) -> &'a Value;
+    pub(crate) fn LLVMCairoBuildVectorReduceFMul<'a>(
+        B: &Builder<'a>,
+        Acc: &'a Value,
+        Src: &'a Value,
+    ) -> &'a Value;
+    pub(crate) fn LLVMCairoBuildVectorReduceAdd<'a>(B: &Builder<'a>, Src: &'a Value) -> &'a Value;
+    pub(crate) fn LLVMCairoBuildVectorReduceMul<'a>(B: &Builder<'a>, Src: &'a Value) -> &'a Value;
