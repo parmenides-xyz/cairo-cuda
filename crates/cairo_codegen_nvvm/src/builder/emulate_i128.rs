@@ -604,3 +604,13 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit bitwise NOT
+    pub(super) fn emulate_i128_not(&mut self, val: &'ll Value) -> &'ll Value {
+        let (lo, hi) = self.split_i128(val);
+
+        let not_lo = unsafe { llvm::LLVMBuildNot(self.llbuilder, lo, UNNAMED) };
+        let not_hi = unsafe { llvm::LLVMBuildNot(self.llbuilder, hi, UNNAMED) };
+
+        self.combine_i128(not_lo, not_hi)
+    }
+
+    // Emulate 128-bit negation (two's complement)
