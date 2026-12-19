@@ -134,3 +134,18 @@ impl<'ll> Builder<'ll> {
         }
         self.combine_i256(diffs)
     }
+
+    pub(crate) fn emulate_i256_uge(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let lhs = self.split_i256(lhs);
+        let rhs = self.split_i256(rhs);
+        let mut ge = self.icmp(IntPredicate::IntUGE, lhs[0], rhs[0]);
+        for i in 1..4 {
+            let hi_gt = self.icmp(IntPredicate::IntUGT, lhs[i], rhs[i]);
+            let hi_eq = self.icmp(IntPredicate::IntEQ, lhs[i], rhs[i]);
+            let hi_eq_and_lo_ge = self.and(hi_eq, ge);
+            ge = self.or(hi_gt, hi_eq_and_lo_ge);
+        }
+        ge
+    }
+
+    // Multiply two u64 values and return the full 128-bit product as (lo, hi)
