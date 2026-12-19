@@ -1966,3 +1966,10 @@ unsafe extern "C" {
     ) -> &'a Value;
 
     // Comparisons
+    pub(crate) fn LLVMBuildICmp<'a>(
+        B: &Builder<'a>,
+        Op: c_uint,
+        LHS: &'a Value,
+        RHS: &'a Value,
+        Name: *const c_char,
+    ) -> &'a Value;
