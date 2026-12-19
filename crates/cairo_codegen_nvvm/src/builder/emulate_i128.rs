@@ -61,3 +61,14 @@ impl<'ll> Builder<'ll> {
         let call = self.call_intrinsic("llvm.uadd.with.overflow.i64", &[lhs, rhs]);
         (self.extract_value(call, 0), self.extract_value(call, 1))
     }
+
+    fn usub_with_overflow_i64(
+        &mut self,
+        lhs: &'ll Value,
+        rhs: &'ll Value,
+    ) -> (&'ll Value, &'ll Value) {
+        let call = self.call_intrinsic("llvm.usub.with.overflow.i64", &[lhs, rhs]);
+        (self.extract_value(call, 0), self.extract_value(call, 1))
+    }
+
+    // Helper to combine two u64 values into i128
