@@ -149,3 +149,49 @@ impl<'ll> Builder<'ll> {
     }
 
     // Multiply two u64 values and return the full 128-bit product as (lo, hi)
+    fn mul_u64_to_u128(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> (&'ll Value, &'ll Value) {
+        let i64_ty = self.type_i64();
+        let i32_ty = self.type_i32();
+        let shift_32 = self.const_u64(32);
+        let mask_32 = self.const_u64(0xFFFF_FFFF);
+
+        // Split the operands into 32-bit halves
+        let lhs_lo32 = self.trunc(lhs, i32_ty);
+        let lhs_shifted = self.lshr(lhs, shift_32);
+        let lhs_hi32 = self.trunc(lhs_shifted, i32_ty);
+        let rhs_lo32 = self.trunc(rhs, i32_ty);
+        let rhs_shifted = self.lshr(rhs, shift_32);
+        let rhs_hi32 = self.trunc(rhs_shifted, i32_ty);
+
+        // Extend halves to 64 bits for the partial products
+        let lhs_lo64 = self.zext(lhs_lo32, i64_ty);
+        let lhs_hi64 = self.zext(lhs_hi32, i64_ty);
+        let rhs_lo64 = self.zext(rhs_lo32, i64_ty);
+        let rhs_hi64 = self.zext(rhs_hi32, i64_ty);
+
+        // Compute partial products (32-bit x 32-bit -> 64-bit)
+        let p0 = unsafe { llvm::LLVMBuildMul(self.llbuilder, lhs_lo64, rhs_lo64, UNNAMED) };
+        let p1 = unsafe { llvm::LLVMBuildMul(self.llbuilder, lhs_lo64, rhs_hi64, UNNAMED) };
+        let p2 = unsafe { llvm::LLVMBuildMul(self.llbuilder, lhs_hi64, rhs_lo64, UNNAMED) };
+        let p3 = unsafe { llvm::LLVMBuildMul(self.llbuilder, lhs_hi64, rhs_hi64, UNNAMED) };
+
+        // Sum cross terms and track the carry that escapes the low 64 bits
+        let (cross, cross_carry_bit) = self.uadd_with_overflow_i64(p1, p2);
+
+        let cross_low = self.and(cross, mask_32);
+        let cross_low_shifted = self.shl(cross_low, shift_32);
+        let (lo, lo_carry_bit) = self.uadd_with_overflow_i64(p0, cross_low_shifted);
+
+        let cross_high = self.lshr(cross, shift_32);
+        let cross_carry_ext = self.zext(cross_carry_bit, i64_ty);
+        let cross_carry_high = self.shl(cross_carry_ext, shift_32);
+        let cross_total_high = self.add(cross_high, cross_carry_high);
+
+        let (hi_temp, _) = self.uadd_with_overflow_i64(p3, cross_total_high);
+        let lo_carry = self.zext(lo_carry_bit, i64_ty);
+        let (hi, _) = self.uadd_with_overflow_i64(hi_temp, lo_carry);
+
+        (lo, hi)
+    }
+
+    // Emulate 128-bit addition using compiler-builtins
