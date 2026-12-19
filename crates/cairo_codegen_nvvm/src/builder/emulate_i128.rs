@@ -331,3 +331,11 @@ impl<'ll> Builder<'ll> {
 
         (self.combine_i128(q_lo, q_hi), self.combine_i128(r_lo, r_hi))
     }
+
+    pub(super) fn emulate_i128_udiv(&mut self, num: &'ll Value, den: &'ll Value) -> &'ll Value {
+        self.emulate_i128_udivrem(num, den).0
+    }
+
+    pub(super) fn emulate_i128_urem(&mut self, num: &'ll Value, den: &'ll Value) -> &'ll Value {
+        self.emulate_i128_udivrem(num, den).1
+    }
