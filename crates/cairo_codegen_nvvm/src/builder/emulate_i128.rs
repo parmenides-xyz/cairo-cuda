@@ -614,3 +614,9 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit negation (two's complement)
+    pub(super) fn emulate_i128_neg(&mut self, val: &'ll Value) -> &'ll Value {
+        // Two's complement: ~val + 1
+        let not_val = self.emulate_i128_not(val);
+        let one = self.const_u128(1);
+        self.emulate_i128_add(not_val, one)
+    }
