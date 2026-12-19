@@ -628,3 +628,15 @@ impl<'ll> Builder<'ll> {
         let neg = self.emulate_i128_neg(val);
         self.select(is_neg, neg, val)
     }
+
+    pub(crate) fn emulate_i128_bswap(&mut self, val: &'ll Value) -> &'ll Value {
+        // Split the 128-bit value into two 64-bit halves
+        let (lo, hi) = self.split_i128(val);
+
+        // Byte-swap each 64-bit half using the LLVM intrinsic (which exists in LLVM 7.1)
+        let swapped_lo = self.call_intrinsic("llvm.bswap.i64", &[lo]);
+        let swapped_hi = self.call_intrinsic("llvm.bswap.i64", &[hi]);
+
+        // Swap the halves: the high part becomes low and vice versa
+        self.combine_i128(swapped_hi, swapped_lo)
+    }
