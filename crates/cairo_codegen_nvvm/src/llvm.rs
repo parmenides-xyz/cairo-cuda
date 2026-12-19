@@ -2142,3 +2142,10 @@ unsafe extern "C" {
     ) -> bool;
 
     pub(crate) fn LLVMIsAConstantInt(value_ref: &Value) -> Option<&ConstantInt>;
+
+    pub(crate) fn LLVMCairoPrintModule<'a>(
+        M: &'a Module,
+        Output: *const c_char,
+        OutputLen: size_t,
+        Demangle: Option<extern "C" fn(*const c_char, size_t, *mut c_char, size_t) -> size_t>,
+    ) -> LLVMCairoResult;
