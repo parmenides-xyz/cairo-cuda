@@ -257,3 +257,77 @@ impl<'ll> Builder<'ll> {
 
         self.combine_i128(lo, hi)
     }
+
+    fn emulate_i128_udivrem(
+        &mut self,
+        num: &'ll Value,
+        den: &'ll Value,
+    ) -> (&'ll Value, &'ll Value) {
+        let num = self.ensure_i128(num);
+        let den = self.ensure_i128(den);
+
+        let zero = self.const_u128(0);
+        let denom_is_zero = self.icmp(IntPredicate::IntEQ, den, zero);
+        self.trap_if(denom_is_zero, "i128_udiv_zero");
+
+        let (n_lo, n_hi) = self.split_i128(num);
+        let (d_lo, d_hi) = self.split_i128(den);
+
+        let mut q_lo = self.const_u64(0);
+        let mut q_hi = self.const_u64(0);
+        let mut r_lo = self.const_u64(0);
+        let mut r_hi = self.const_u64(0);
+
+        for i in (0..128).rev() {
+            let bit = if i >= 64 {
+                let sh = self.const_u64((i - 64) as u64);
+                let shifted = self.lshr(n_hi, sh);
+                self.and(shifted, self.const_u64(1))
+            } else {
+                let sh = self.const_u64(i as u64);
+                let shifted = self.lshr(n_lo, sh);
+                self.and(shifted, self.const_u64(1))
+            };
+
+            // r = (r << 1) | bit
+            let carry = self.lshr(r_lo, self.const_u64(63));
+            let r_lo_shift = self.shl(r_lo, self.const_u64(1));
+            let bit_ext = self.zext(bit, self.type_i64());
+            let new_lo = self.or(r_lo_shift, bit_ext);
+            let r_hi_shift = self.shl(r_hi, self.const_u64(1));
+            let new_hi = self.or(r_hi_shift, carry);
+            r_lo = new_lo;
+            r_hi = new_hi;
+
+            // if r >= den
+            let hi_gt = self.icmp(IntPredicate::IntUGT, r_hi, d_hi);
+            let hi_eq = self.icmp(IntPredicate::IntEQ, r_hi, d_hi);
+            let lo_ge = self.icmp(IntPredicate::IntUGE, r_lo, d_lo);
+            let hi_eq_and_lo_ge = self.and(hi_eq, lo_ge);
+            let r_ge_d = self.or(hi_gt, hi_eq_and_lo_ge);
+
+            let (sub_lo, borrow_lo) = self.usub_with_overflow_i64(r_lo, d_lo);
+            let (sub_hi_tmp, borrow_hi1) = self.usub_with_overflow_i64(r_hi, d_hi);
+            let borrow_lo_ext = self.zext(borrow_lo, self.type_i64());
+            let (sub_hi, borrow_hi2) = self.usub_with_overflow_i64(sub_hi_tmp, borrow_lo_ext);
+            let _sub_borrow = self.or(borrow_hi1, borrow_hi2);
+
+            r_lo = self.select(r_ge_d, sub_lo, r_lo);
+            r_hi = self.select(r_ge_d, sub_hi, r_hi);
+
+            // set quotient bit
+            if i >= 64 {
+                let sh = self.const_u64((i - 64) as u64);
+                let mask = self.shl(self.const_u64(1), sh);
+                let add_mask = self.select(r_ge_d, mask, self.const_u64(0));
+                q_hi = self.or(q_hi, add_mask);
+            } else {
+                let sh = self.const_u64(i as u64);
+                let mask = self.shl(self.const_u64(1), sh);
+                let add_mask = self.select(r_ge_d, mask, self.const_u64(0));
+                q_lo = self.or(q_lo, add_mask);
+            }
+        }
+
+        (self.combine_i128(q_lo, q_hi), self.combine_i128(r_lo, r_hi))
+    }
