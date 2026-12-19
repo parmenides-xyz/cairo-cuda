@@ -683,3 +683,18 @@ impl<'ll> Builder<'ll> {
             }
         }
     }
+
+    pub(crate) fn emulate_i128_ctpop(&mut self, val: &'ll Value) -> &'ll Value {
+        // Split the 128-bit value into two 64-bit halves
+        let (lo, hi) = self.split_i128(val);
+
+        // Count population (number of 1 bits) in each half
+        let lo_popcount = self.call_intrinsic("llvm.ctpop.i64", &[lo]);
+        let hi_popcount = self.call_intrinsic("llvm.ctpop.i64", &[hi]);
+
+        // Add the two counts
+        let total_64 = self.add(lo_popcount, hi_popcount);
+
+        // Zero-extend to i128
+        self.zext(total_64, self.type_i128())
+    }
