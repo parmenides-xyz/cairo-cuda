@@ -118,3 +118,19 @@ impl<'ll> Builder<'ll> {
         }
         self.combine_i256(sums)
     }
+
+    pub(crate) fn emulate_i256_sub(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let i64_ty = self.type_i64();
+        let lhs = self.split_i256(lhs);
+        let rhs = self.split_i256(rhs);
+        let (diff_lo, mut borrow) = self.usub_with_overflow_i64(lhs[0], rhs[0]);
+        let mut diffs = [diff_lo; 4];
+        for i in 1..4 {
+            let borrow_ext = self.zext(borrow, i64_ty);
+            let (diff_temp, borrow1) = self.usub_with_overflow_i64(lhs[i], rhs[i]);
+            let (diff, borrow2) = self.usub_with_overflow_i64(diff_temp, borrow_ext);
+            diffs[i] = diff;
+            borrow = self.or(borrow1, borrow2);
+        }
+        self.combine_i256(diffs)
+    }
