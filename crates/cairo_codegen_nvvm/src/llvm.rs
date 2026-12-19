@@ -2178,3 +2178,13 @@ unsafe extern "C" {
         Identifier: *const c_char,
         IdentiferLen: size_t,
     ) -> Option<&Module>;
+    pub(crate) fn LLVMCairoGetBitcodeSliceFromObjectData(
+        Data: *const u8,
+        len: usize,
+        out_len: &mut usize,
+    ) -> *const u8;
+    pub(crate) fn LLVMCairoThinLTOGetDICompileUnit(
+        M: &Module,
+        CU1: &mut *mut c_void,
+        CU2: &mut *mut c_void,
+    );
