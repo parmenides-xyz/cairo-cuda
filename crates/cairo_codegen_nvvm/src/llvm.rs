@@ -2168,3 +2168,13 @@ unsafe extern "C" {
     ) -> Option<&'static mut ThinLTOData>;
     pub(crate) fn LLVMCairoPrepareThinLTOResolveWeak(Data: &ThinLTOData, Module: &Module) -> bool;
     pub(crate) fn LLVMCairoPrepareThinLTOInternalize(Data: &ThinLTOData, Module: &Module) -> bool;
+    pub(crate) fn LLVMCairoFreeThinLTOData(Data: &'static mut ThinLTOData);
+    pub(crate) fn LLVMCairoRestoreNvvmKernelAnnotations(M: &Module);
+
+    pub(crate) fn LLVMCairoParseBitcodeForLTO(
+        Context: &Context,
+        Data: *const u8,
+        len: usize,
+        Identifier: *const c_char,
+        IdentiferLen: size_t,
+    ) -> Option<&Module>;
