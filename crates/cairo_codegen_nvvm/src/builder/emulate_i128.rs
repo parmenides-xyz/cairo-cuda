@@ -36,3 +36,19 @@ impl<'ll> Builder<'ll> {
             unsafe { llvm::LLVMBuildBitCast(self.llbuilder, val, self.type_i128(), UNNAMED) }
         }
     }
+
+    fn trap_if(&mut self, cond: &'ll Value, label: &str) {
+        let trap_label = format!("{label}_trap");
+        let cont_label = format!("{label}_cont");
+        let trap_bb = self.append_sibling_block(&trap_label);
+        let cont_bb = self.append_sibling_block(&cont_label);
+
+        self.cond_br(cond, trap_bb, cont_bb);
+
+        let mut trap_bx = Self::build(self.cx, trap_bb);
+        trap_bx.abort();
+        trap_bx.unreachable();
+
+        let cont_bx = Self::build(self.cx, cont_bb);
+        *self = cont_bx;
+    }
