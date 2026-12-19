@@ -2135,3 +2135,10 @@ unsafe extern "C" {
         AlignStack: Bool,
         Dialect: AsmDialect,
     ) -> &Value;
+    pub(crate) fn LLVMCairoInlineAsmVerify(
+        Ty: &Type,
+        Constraints: *const c_char,
+        ConstraintsLen: size_t,
+    ) -> bool;
+
+    pub(crate) fn LLVMIsAConstantInt(value_ref: &Value) -> Option<&ConstantInt>;
