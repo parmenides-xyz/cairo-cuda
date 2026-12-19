@@ -52,3 +52,12 @@ impl<'ll> Builder<'ll> {
         let cont_bx = Self::build(self.cx, cont_bb);
         *self = cont_bx;
     }
+
+    fn uadd_with_overflow_i64(
+        &mut self,
+        lhs: &'ll Value,
+        rhs: &'ll Value,
+    ) -> (&'ll Value, &'ll Value) {
+        let call = self.call_intrinsic("llvm.uadd.with.overflow.i64", &[lhs, rhs]);
+        (self.extract_value(call, 0), self.extract_value(call, 1))
+    }
