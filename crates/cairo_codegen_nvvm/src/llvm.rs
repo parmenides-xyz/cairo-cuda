@@ -2149,3 +2149,7 @@ unsafe extern "C" {
         OutputLen: size_t,
         Demangle: Option<extern "C" fn(*const c_char, size_t, *mut c_char, size_t) -> size_t>,
     ) -> LLVMCairoResult;
+
+    pub(crate) fn LLVMCairoModuleBufferCreate(M: &Module) -> &'static mut ModuleBuffer;
+    pub(crate) fn LLVMCairoModuleBufferPtr(p: &ModuleBuffer) -> *const u8;
+    pub(crate) fn LLVMCairoModuleBufferLen(p: &ModuleBuffer) -> usize;
