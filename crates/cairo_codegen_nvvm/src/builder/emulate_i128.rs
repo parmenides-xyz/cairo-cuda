@@ -229,3 +229,14 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit bitwise XOR
+    pub(super) fn emulate_i128_xor(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let (lhs_lo, lhs_hi) = self.split_i128(lhs);
+        let (rhs_lo, rhs_hi) = self.split_i128(rhs);
+
+        let xor_lo = unsafe { llvm::LLVMBuildXor(self.llbuilder, lhs_lo, rhs_lo, UNNAMED) };
+        let xor_hi = unsafe { llvm::LLVMBuildXor(self.llbuilder, lhs_hi, rhs_hi, UNNAMED) };
+
+        self.combine_i128(xor_lo, xor_hi)
+    }
+
+    // Emulate 128-bit multiplication using compiler-builtins
