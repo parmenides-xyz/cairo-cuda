@@ -2106,3 +2106,13 @@ unsafe extern "C" {
     ) -> &'a Value;
 
     pub(crate) fn LLVMDisposeMessage(message: *mut c_char);
+    pub(crate) fn LLVMVerifyModule(
+        M: &Module,
+        Action: LLVMVerifierFailureAction,
+        OutMessage: *mut *mut c_char,
+    ) -> Bool;
+
+    /// Returns a string describing the last error caused by an LLVMCairo* call.
+    pub(crate) fn LLVMCairoGetLastError() -> *const c_char;
+
+    pub(crate) fn LLVMStructCreateNamed(C: &Context, Name: *const c_char) -> &Type;
