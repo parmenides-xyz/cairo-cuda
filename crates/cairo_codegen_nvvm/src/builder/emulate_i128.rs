@@ -85,3 +85,10 @@ impl<'ll> Builder<'ll> {
     }
 
     // Split a 256-bit vector into four u64 parts.
+    fn split_i256(&mut self, val: &'ll Value) -> [&'ll Value; 4] {
+        [0, 1, 2, 3].map(|i| unsafe {
+            llvm::LLVMBuildExtractElement(self.llbuilder, val, self.const_i32(i), UNNAMED)
+        })
+    }
+
+    // Combine four u64 values into a 256-bit vector.
