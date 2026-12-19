@@ -2192,3 +2192,6 @@ unsafe extern "C" {
 
     pub(crate) fn LLVMCairoAddDereferenceableAttr(Fn: &Value, index: c_uint, bytes: u64);
     pub(crate) fn LLVMCairoAddDereferenceableOrNullAttr(Fn: &Value, index: c_uint, bytes: u64);
+
+    pub(crate) fn LLVMCairoPositionBuilderAtStart<'a>(B: &Builder<'a>, BB: &'a BasicBlock);
+    // Atomics
