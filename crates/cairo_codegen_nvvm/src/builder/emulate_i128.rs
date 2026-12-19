@@ -572,3 +572,35 @@ impl<'ll> Builder<'ll> {
         let mid_or_low = self.select(shift_ge_64, mid_result, low_result);
         self.select(shift_ge_128, zero_i128, mid_or_low)
     }
+
+    pub(super) fn emulate_i128_ashr(&mut self, val: &'ll Value, shift: &'ll Value) -> &'ll Value {
+        let val = self.ensure_i128(val);
+        let (lo, hi) = self.split_i128(val);
+        let shift = self.intcast(shift, self.type_i64(), false);
+        let c64 = self.const_u64(64);
+        let c128 = self.const_u64(128);
+        let shift_ge_128 = self.icmp(IntPredicate::IntUGE, shift, c128);
+        let shift_ge_64 = self.icmp(IntPredicate::IntUGE, shift, c64);
+
+        let sign_extend = self.icmp(IntPredicate::IntSLT, hi, self.const_u64(0));
+        let all_ones = self.const_u128(u128::MAX);
+        let zero_i128 = self.const_u128(0);
+        let fill_value = self.select(sign_extend, all_ones, zero_i128);
+
+        let shift_minus_64 = self.sub(shift, c64);
+        let sign_fill_hi = self.select(sign_extend, self.const_u64(u64::MAX), self.const_u64(0));
+        let hi_shift = self.ashr(hi, shift_minus_64);
+        let mid_result = self.combine_i128(hi_shift, sign_fill_hi);
+
+        let lo_shifted = self.lshr(lo, shift);
+        let inv_shift = self.sub(c64, shift);
+        let carry_bits = self.shl(hi, inv_shift);
+        let new_lo = self.or(lo_shifted, carry_bits);
+        let new_hi = self.ashr(hi, shift);
+        let low_result = self.combine_i128(new_lo, new_hi);
+
+        let mid_or_low = self.select(shift_ge_64, mid_result, low_result);
+        self.select(shift_ge_128, fill_value, mid_or_low)
+    }
+
+    // Emulate 128-bit bitwise NOT
