@@ -195,3 +195,9 @@ impl<'ll> Builder<'ll> {
     }
 
     // Emulate 128-bit addition using compiler-builtins
+    pub(super) fn emulate_i128_add(&mut self, lhs: &'ll Value, rhs: &'ll Value) -> &'ll Value {
+        let (res, _) = self.emulate_i128_add_with_overflow(lhs, rhs, false);
+        res
+    }
+
+    // Emulate 128-bit subtraction using compiler-builtins
