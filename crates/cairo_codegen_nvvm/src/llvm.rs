@@ -2093,3 +2093,9 @@ unsafe extern "C" {
         Src: &'a Value,
         IsNaN: bool,
     ) -> &'a Value;
+
+    pub(crate) fn LLVMCairoBuildMinNum<'a>(
+        B: &Builder<'a>,
+        LHS: &'a Value,
+        RHS: &'a Value,
+    ) -> &'a Value;
