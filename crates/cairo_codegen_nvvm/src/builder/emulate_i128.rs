@@ -454,3 +454,70 @@ impl<'ll> Builder<'ll> {
         let result = self.combine_i128(diff_lo, diff_hi);
         (result, overflow_flag)
     }
+
+    pub(super) fn emulate_i128_mul_with_overflow(
+        &mut self,
+        lhs: &'ll Value,
+        rhs: &'ll Value,
+        signed: bool,
+    ) -> (&'ll Value, &'ll Value) {
+        let i64_ty = self.type_i64();
+        let (lhs_lo, lhs_hi) = self.split_i128(lhs);
+        let (rhs_lo, rhs_hi) = self.split_i128(rhs);
+
+        let (ll_lo, ll_hi) = self.mul_u64_to_u128(lhs_lo, rhs_lo);
+        let (lh_lo, lh_hi) = self.mul_u64_to_u128(lhs_lo, rhs_hi);
+        let (hl_lo, hl_hi) = self.mul_u64_to_u128(lhs_hi, rhs_lo);
+        let (hh_lo, hh_hi) = self.mul_u64_to_u128(lhs_hi, rhs_hi);
+
+        let (mid_temp, carry_mid1) = self.uadd_with_overflow_i64(ll_hi, lh_lo);
+        let (mid_sum, carry_mid2) = self.uadd_with_overflow_i64(mid_temp, hl_lo);
+        let carry_mid1_ext = self.zext(carry_mid1, i64_ty);
+        let carry_mid2_ext = self.zext(carry_mid2, i64_ty);
+        let mid_carry_sum = self.add(carry_mid1_ext, carry_mid2_ext);
+
+        let result = self.combine_i128(ll_lo, mid_sum);
+
+        let (upper_temp0, carry_upper1) = self.uadd_with_overflow_i64(lh_hi, hl_hi);
+        let (upper_temp1, carry_upper2) = self.uadd_with_overflow_i64(upper_temp0, hh_lo);
+        let (upper_low, carry_upper3) = self.uadd_with_overflow_i64(upper_temp1, mid_carry_sum);
+
+        let carry_upper1_ext = self.zext(carry_upper1, i64_ty);
+        let carry_upper2_ext = self.zext(carry_upper2, i64_ty);
+        let carry_upper3_ext = self.zext(carry_upper3, i64_ty);
+        let carries_sum = self.add(carry_upper1_ext, carry_upper2_ext);
+        let carries_sum = self.add(carries_sum, carry_upper3_ext);
+
+        let (upper_high, carry_upper4) = self.uadd_with_overflow_i64(hh_hi, carries_sum);
+
+        let zero = self.const_u64(0);
+        let upper_low_nonzero = self.icmp(IntPredicate::IntNE, upper_low, zero);
+        let upper_high_nonzero = self.icmp(IntPredicate::IntNE, upper_high, zero);
+        let upper_nonzero = self.or(upper_low_nonzero, upper_high_nonzero);
+        let unsigned_overflow = self.or(upper_nonzero, carry_upper4);
+
+        let overflow_flag = if signed {
+            let max = self.const_u64(u64::MAX);
+            let (_, res_hi) = self.split_i128(result);
+            let res_neg = self.icmp(IntPredicate::IntSLT, res_hi, zero);
+
+            let upper_low_zero = self.icmp(IntPredicate::IntEQ, upper_low, zero);
+            let upper_high_zero = self.icmp(IntPredicate::IntEQ, upper_high, zero);
+            let high_all_zero = self.and(upper_low_zero, upper_high_zero);
+
+            let upper_low_ones = self.icmp(IntPredicate::IntEQ, upper_low, max);
+            let upper_high_ones = self.icmp(IntPredicate::IntEQ, upper_high, max);
+            let high_all_ones = self.and(upper_low_ones, upper_high_ones);
+
+            let not_high_all_zero = self.not(high_all_zero);
+            let overflow_pos = self.or(not_high_all_zero, carry_upper4);
+            let not_high_all_ones = self.not(high_all_ones);
+            let overflow_neg = self.or(not_high_all_ones, carry_upper4);
+
+            self.select(res_neg, overflow_neg, overflow_pos)
+        } else {
+            unsigned_overflow
+        };
+
+        (result, overflow_flag)
+    }
