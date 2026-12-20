@@ -1,9 +1,7 @@
-book
-/target
-**/.vscode
-.devcontainer
-.codex
+/target/
 rustc-ice-*.txt
-.nix-driver-libs
-.claude
-.direnv
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.local
