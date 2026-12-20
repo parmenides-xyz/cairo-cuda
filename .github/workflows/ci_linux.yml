@@ -1,0 +1,126 @@
+name: CI on Linux
+
+on:
+  pull_request:
+    paths-ignore:
+      - "**.md"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+
+env:
+  RUST_LOG: info
+  RUST_BACKTRACE: 1
+
+jobs:
+  build:
+    name: Build / ${{ matrix.variance.name }}
+    runs-on: ${{ matrix.variance.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        variance:
+          - name: Ubuntu-24.04 / CUDA-12.8.1 / x86_64
+            image: "cairo-cuda-ubuntu24-cuda12-llvm19:latest"
+            runner: ubuntu-latest
+          - name: Ubuntu-24.04 / CUDA-12.8.1 / ARM64
+            image: "cairo-cuda-ubuntu24-cuda12-llvm19:latest"
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Free up space
+        # Without this the job will likely run out of disk space.
+        run: |
+          df -h
+
+          # Remove Java
+          sudo rm -rf /usr/lib/jvm
+
+          # Remove .NET
+          sudo rm -rf /usr/share/dotnet
+
+          # Remove Swift
+          sudo rm -rf /usr/share/swift
+
+          # Remove Haskell
+          sudo rm -rf /usr/local/.ghcup
+
+          # Remove Julia
+          sudo rm -rf /usr/local/julia*
+
+          # Remove Android SDKs
+          sudo rm -rf /usr/local/lib/android
+
+          # Remove Chromium
+          sudo rm -rf /usr/local/share/chromium
+
+          # Remove Microsoft/Edge and Google Chrome builds
+          sudo rm -rf /opt/microsoft /opt/google
+
+          # Remove Azure CLI
+          sudo rm -rf /opt/az
+
+          # Remove PowerShell
+          sudo rm -rf /usr/local/share/powershell
+
+          # Remove CodeQL and other toolcaches
+          sudo rm -rf /opt/hostedtoolcache
+
+          docker system prune -af || true
+          docker builder prune -af || true
+          df -h
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build CI image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./container/ubuntu24-cuda12-llvm19/Dockerfile
+          tags: ${{ matrix.variance.image }}
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Set container name
+        run: echo "CONTAINER_NAME=ci-build-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.variance.runner }}" >> $GITHUB_ENV
+
+      - name: Start build container
+        run: |
+          docker create --name "$CONTAINER_NAME" \
+            -v "$PWD":/workspace \
+            -w /workspace \
+            -e RUST_LOG \
+            -e RUST_BACKTRACE \
+            ${{ matrix.variance.image }} \
+            sleep infinity
+          docker start "$CONTAINER_NAME"
+
+      - name: Verify CUDA, Rust installation
+        run: |
+          docker exec "$CONTAINER_NAME" bash -lc 'set -euo pipefail
+            nvcc --version
+            rustup show
+          '
+
+      - name: Build workspace
+        run: |
+          docker exec "$CONTAINER_NAME" bash -lc 'set -euo pipefail
+            cargo build --locked --workspace
+          '
+
+      - name: Test
+        run: |
+          docker exec "$CONTAINER_NAME" bash -lc 'set -euo pipefail
+            cargo test --locked --workspace
+          '
+
+      - name: Stop build container
+        if: always()
+        run: |
+          docker rm -f "$CONTAINER_NAME" || true
+

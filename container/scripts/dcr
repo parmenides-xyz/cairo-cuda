@@ -1,0 +1,42 @@
+#! /bin/sh
+set -e
+#----------------------------------------------------------------------------
+# Create a cairo-cuda Docker container that will persist until explicitly
+# stopped, even if the host machine is rebooted.
+#
+# Useful docker commands:
+# - `docker ps` shows details about the running container.
+# - `docker stop cairo-cuda` stops the running container, and `docker rm
+#   cairo-cuda` deletes the running container. This is only necessary if you
+#   have no more use for the container.
+# - `docker exec -it cairo-cuda bash` starts a bash shell within the container.
+#
+# Operations within the container can be performed from outside the container
+# with the accompanying `dex` script, e.g. `./dex cargo build`. This may be
+# easier than using a shell within the container, because the packages
+# available within the container are limited.
+#
+# Because the container name is hard-wired as `cairo-cuda`, as written this
+# script can only work with one container at a time.
+#----------------------------------------------------------------------------
+
+# Explanation
+# - `--restart`/`sleep infinity` keeps it running (including restarting as
+#   necessary, e.g. after a reboot) until explicitly stopped.
+# - The `-e`/`-v` options for cargo mean downloaded dependencies persist.
+# - Pass --gpus all to enable an NVIDIA GPU when available.
+# - The `-v`/`-w` for the workspace mean the current directory will be the
+#   workspace, i.e. the files visible within the container.
+docker create \
+    --name cairo-cuda \
+    --restart unless-stopped \
+    --entrypoint "" \
+    "$@" \
+    -e CARGO_HOME=/cargo \
+    -v cairo-cuda-cargo:/cargo \
+    -v "$PWD":/workspace \
+    -w /workspace \
+    cairo-cuda-ubuntu24-cuda12-llvm19:latest \
+    sleep infinity
+
+docker start cairo-cuda
