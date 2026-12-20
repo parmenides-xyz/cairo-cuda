@@ -19,14 +19,75 @@
 use libc::{c_char, c_uint, c_void, size_t};
 use libc::{c_int, c_ulonglong};
 use melior::dialect::arith::CmpiPredicate;
+use std::cell::RefCell;
 use std::ffi::{CStr, CString};
 use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::marker::PhantomData;
 use std::ptr::{self};
+use std::slice;
 
 use crate::{builder::unnamed, common::AsCCharPtr};
 pub use debuginfo::*;
+
+unsafe extern "C" {
+    /// Opaque type that allows C++ code to write bytes to a Rust-side buffer,
+    /// in conjunction with `RawRustStringOstream`. Use this as `&CairoString`
+    /// (Rust) and `RustStringRef` (C++) in FFI signatures.
+    pub type CairoString;
+}
+
+impl CairoString {
+    pub fn build_byte_buffer(closure: impl FnOnce(&Self)) -> Vec<u8> {
+        let buf = CairoStringInner::default();
+        closure(buf.as_opaque());
+        buf.into_inner()
+    }
+}
+
+/// Underlying implementation of [`CairoString`].
+///
+/// Having two separate types makes it possible to use the opaque [`CairoString`]
+/// in FFI signatures without `improper_ctypes` warnings. This is a workaround
+/// for the fact that there is no way to opt out of `improper_ctypes` when
+/// _declaring_ a type (as opposed to using that type).
+#[derive(Default)]
+struct CairoStringInner {
+    bytes: RefCell<Vec<u8>>,
+}
+
+impl CairoStringInner {
+    fn as_opaque(&self) -> &CairoString {
+        let ptr: *const CairoStringInner = ptr::from_ref(self);
+        // We can't use `ptr::cast` here because extern types are `!Sized`.
+        let ptr = ptr as *const CairoString;
+        unsafe { &*ptr }
+    }
+
+    fn from_opaque(opaque: &CairoString) -> &Self {
+        // SAFETY: A valid `&CairoString` must have been created via `as_opaque`.
+        let ptr: *const CairoString = ptr::from_ref(opaque);
+        let ptr: *const CairoStringInner = ptr.cast();
+        unsafe { &*ptr }
+    }
+
+    fn into_inner(self) -> Vec<u8> {
+        self.bytes.into_inner()
+    }
+}
+
+/// Appends the contents of a byte slice to a [`CairoString`].
+///
+/// Called directly by the C++ LLVM wrapper.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn LLVMCairoStringWriteImpl(
+    buf: &CairoString,
+    slice_ptr: *const u8, // Same ABI as `*const c_char`
+    slice_len: size_t,
+) {
+    let slice = unsafe { slice::from_raw_parts(slice_ptr, slice_len) };
+    CairoStringInner::from_opaque(buf).bytes.borrow_mut().extend_from_slice(slice);
+}
 
 impl PartialEq for Value {
     fn eq(&self, other: &Self) -> bool {
