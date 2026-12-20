@@ -1,0 +1,6 @@
+[alias]
+xtask = "run -p xtask --bin xtask --"
+
+[target.'cfg(target_os = "linux")']
+linker = "clang-19"
+rustflags = ["-C", "link-arg=-fuse-ld=lld-19", "-C", "link-arg=-Wl,--undefined-version"]

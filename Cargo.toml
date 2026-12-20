@@ -2,5 +2,6 @@
 members = [
   "crates/cairo_codegen_nvvm",
   "crates/cairo_codegen_nvvm_macros",
+  "xtask",
 ]
 
