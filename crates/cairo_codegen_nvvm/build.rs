@@ -295,7 +295,7 @@ fn cairo_llvm_build(flavor: &LlvmFlavor) {
 
     configure_libintrinsics(&llvm_config, flavor, "libintrinsics", "NVVM_LIBINTRINSICS_BC_PATH");
     if flavor.major >= 19 {
-        configure_libintrinsics(&llvm_config, flavor, "libcairo_runtime", "NVVM_LIBCAIRO_RUNTIME_BC_PATH");
+        configure_libintrinsics(&llvm_config, flavor, "runtime", "NVVM_LIBCAIRO_RUNTIME_BC_PATH");
     }
 
     let required_components = &["ipo", "bitreader", "bitwriter", "lto", "nvptx"];

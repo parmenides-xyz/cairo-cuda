@@ -125,7 +125,7 @@ pub fn codegen_bitcode_modules(
 
     prog.add_module(buf.data(), "merged".to_string())?;
     #[cfg(feature = "llvm19")]
-    prog.add_lazy_module(LIBCAIRO_RUNTIME, "libcairo_runtime".to_string())?;
+    prog.add_lazy_module(LIBCAIRO_RUNTIME, "runtime".to_string())?;
     prog.add_lazy_module(LIBDEVICE_BITCODE, "libdevice".to_string())?;
     prog.add_lazy_module(LIBINTRINSICS, "libintrinsics".to_string())?;
 

@@ -1,1 +1,1 @@
-crates/cairo_codegen_nvvm/libcairo_runtime.ll linguist-generated=true
+crates/cairo_codegen_nvvm/runtime.ll linguist-generated=true
