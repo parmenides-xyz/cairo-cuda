@@ -1,6 +1,6 @@
 # cairo-cuda
 
-Custom codegen backend for Cairo.
+Custom codegen backend for Cairo, the first Turing-complete language for creating provable programs.
 
 ## Overview
 
