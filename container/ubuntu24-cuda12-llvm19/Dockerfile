@@ -20,8 +20,6 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get -qq -y install \
 
 WORKDIR /data/llvm19
 
-# Download and build LLVM 19.1.7.
-# LLVM 8+ ships as a monorepo tarball; cmake source root is the `llvm/` subdir.
 RUN curl -sSf -L -O https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/llvm-project-19.1.7.src.tar.xz && \
     tar -xf llvm-project-19.1.7.src.tar.xz && \
     cd llvm-project-19.1.7.src && \
@@ -80,16 +78,15 @@ RUN ln -s /opt/llvm-19/bin/llvm-config /usr/bin/llvm-config && \
     ln -s /opt/llvm-19/bin/ld.lld /usr/bin/ld.lld-19 && \
     ln -s /opt/llvm-19/bin/mlir-opt /usr/bin/mlir-opt-19
 
-# Get Rust (install rustup; toolchain installed from rust-toolchain.toml below)
+# Get Rust
 RUN curl -sSf -L https://sh.rustup.rs | bash -s -- -y --profile minimal --default-toolchain none
 ENV PATH="/root/.cargo/bin:/opt/llvm-19/bin:${PATH}"
 
-# Setup the workspace
+# Setup workspace
 WORKDIR /data/cairo-cuda
 RUN --mount=type=bind,source=rust-toolchain.toml,target=/data/cairo-cuda/rust-toolchain.toml \
     rustup show
 
-# Add nvvm + LLVM 19 dylib to the runtime linker path.
 ENV LD_LIBRARY_PATH="/opt/llvm-19/lib:/usr/local/cuda/nvvm/lib64:${LD_LIBRARY_PATH}"
 
 # LLVM and MLIR toolchain paths.
