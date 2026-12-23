@@ -2,8 +2,6 @@
 #----------------------------------------------------------------------------
 # Execute a command within a cairo-cuda Docker container created with the
 # accompanying `dcr` script.
-#
-# E.g. `./dex cargo build` runs `cargo build` within the container.
 #----------------------------------------------------------------------------
 
 docker exec cairo-cuda bash -lc "$*"
