@@ -4,7 +4,7 @@ Custom codegen backend for Cairo, the first Turing-complete language for creatin
 
 ## Overview
 
-Compiler to convert Cairo's intermediate representation ``Sierra'' to NVVM IR. The repository consists of two crates:
+Compiler to convert Cairo's intermediate representation "Sierra" to NVVM IR. The repository consists of two crates:
 
 * `cairo_codegen_nvvm`: custom codegen backend for Cairo, targeting libNVVM.
 * `cairo_codegen_nvvm_macros`: procedural macros for the backend.
