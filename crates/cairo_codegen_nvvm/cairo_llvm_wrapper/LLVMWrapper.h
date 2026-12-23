@@ -3,13 +3,11 @@
 
 #include "SuppressLLVMWarnings.h"
 
-#include "llvm/Config/llvm-config.h"  // LLVM_VERSION_MAJOR, LLVM_VERSION_MINOR
-#include "llvm/Support/raw_ostream.h" // llvm::raw_ostream
-#include <cstddef>                    // size_t etc
-#include <cstdint>                    // uint64_t etc
+#include "llvm/Config/llvm-config.h"  
+#include "llvm/Support/raw_ostream.h" 
+#include <cstddef>                    
+#include <cstdint>                    
 
-// Keep these version helpers close to the shared wrapper declarations so the
-// surrounding shim can branch on LLVM major/minor moves in one place.
 #define LLVM_VERSION_GE(major, minor)                                          \
   (LLVM_VERSION_MAJOR > (major) ||                                             \
    LLVM_VERSION_MAJOR == (major) && LLVM_VERSION_MINOR >= (minor))
@@ -48,4 +46,4 @@ public:
   }
 };
 
-#endif // INCLUDED_RUSTC_LLVM_LLVMWRAPPER_H
+#endif
